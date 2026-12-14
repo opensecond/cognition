@@ -1,0 +1,338 @@
+---
+title: "bunyan-scope: شجرة المحادثات المتجذّرة في المساحات، وبطاقات النطاق، وسياق الإقلاع"
+crateName: "bunyan-scope"
+description: "شرح مبسّط لحزمة bunyan-scope: شجرة تبدأ من المساحات، فيها قنوات مسطّحة وخيوط ومهام محدودة، وبطاقات من 1,500 حرف، وروابط نوعية، وقواعد قراءة، وخطة ملخّص صاعد، وسياق إقلاع ضمن ميزانية."
+date: 2026-12-15
+status: "live"
+repoPath: "crates/bunyan-scope"
+lang: "ar"
+---
+
+import Term from '../../components/Term.astro';
+
+`bunyan-scope` هي الركن الثامن في «بُنيان». فبينما تتابع [`bunyan-focus`](../focus/) أيّ موضوع يملك الانتباه *داخل* محادثة واحدة، وتضغط [`bunyan-compact`](../compact/) سجلّ محادثة واحدة، تكون `bunyan-scope` **الخريطة بين المحادثات**: أيّ محادثة تقع تحت أيّ محادثة، وماذا تقرأ كلٌّ منها من الأخرى، ومن يسمع بالنتيجة حين تنتهي مهمة، وماذا تحتاج جلسة جديدة تمامًا أن تعرف في أول جولة.
+
+كل ما داخل [`crates/bunyan-scope`](https://github.com/aboudzein/bunyan/tree/main/crates/bunyan-scope) نواة Rust نقية بلا ملفات ولا شبكة ولا ساعة ولا حالة عامة، واعتمادياتها `serde` و`thiserror` فقط. وعلى خلاف أخواتها ليس فيها خيار `sqlite` ولا `mcp`: فالشجرة مجرّد نظرة على صفوف يخزّنها المضيف أصلًا، ومخزن ثانٍ سيبتعد عن الأول مع الوقت.
+
+---
+
+## قبل النظرية: مثال من الواقع (المدخل ← ماذا يحدث ← المخرج)
+
+مساعد لديه <Term id="space" lang="ar">مساحة</Term> شخصية <Term id="home-channel" lang="ar">قناتها الرئيسية</Term> هي `#main`، ومعها `#launch` و`#garden`. وهناك مساحة فريق فيها `#eng` وليس لها قناة رئيسية.
+
+<div class="example-box">
+
+**المدخل:**
+
+1. في `#launch` تسأل: *«هل نطلق الإصدار 2 هذا الأسبوع؟»*. يفتح المساعد من هذه الرسالة مهمة **Ship v2**، وتحتها مهمة فرعية **Fix CI**.
+2. في `#garden` يبدأ خيط ردود عن الطماطم.
+3. مهمة الفريق **release-notes** تنتظر Ship v2، ونتيجة Ship v2 تهمّ `#garden` (قطعة العرض في الحديقة تحتاج الإصدار).
+4. لاحقًا يحاول أحدهم وضع قناة جديدة داخل `#launch`، ووضع خيط للفريق تحت `#main`، وإضافة رابط *Ship v2 تنتظر release-notes*.
+5. تنتهي Ship v2. ثم تبدأ جلسة نموذج جديدة في Ship v2 بميزانية **`480` حرفًا**.
+
+**ماذا يحدث:**
+
+1. **شجرة تبدأ من المساحات:** `#launch` و`#garden` <Term id="ongoing-scope" lang="ar">نطاقان مستمران</Term> تحت المساحة الشخصية مباشرة؛ وShip v2 وFix CI <Term id="bounded-scope" lang="ar">نطاقان محدودان</Term>. آباء Fix CI بالترتيب `[Ship v2, #launch, #main]`، وقناتها العليا `#launch`، وهي مهمة فرعية.
+2. **البوّابات:** تُرفض القناة المتداخلة (`OngoingMustSitUnderSpace`)، ويُرفض خيط الفريق تحت `#main` (`CrossSpaceParent`)، ويُرفض الرابط العكسي (`DependencyCycle`) لأن release-notes تنتظر Ship v2 أصلًا.
+3. **قواعد القراءة:** يمكن لـ Fix CI أن تقرأ `#main` وShip v2 (خطّها في الشجرة)، لكن لا تقرأ `#garden` ولا خيط الطماطم ولا release-notes (لا خطّ ولا رابط).
+4. **<Term id="rollup-plan" lang="ar">خطة الملخّص الصاعد</Term>:** يصل ملخّص Ship v2 إلى أبيها `#launch`؛ وتراه `#garden` لأن Ship v2 *تُخبرها*؛ وتُوقَظ release-notes لأنها *تنتظر* Ship v2.
+5. **<Term id="boot-context" lang="ar">سياق الإقلاع</Term>:** <Term id="scope-card" lang="ar">بطاقة</Term> Ship v2، ثم بطاقة `#launch`، ثم بطاقة `#main`، ثم الرسالة التي تفرّعت منها، ثم البطاقات المرتبطة (العائق أولًا). ولا رسائل حديثة: سجلّ الجلسة نفسه يحملها.
+
+**المخرج الدقيق:**
+
+- **`3`** حالات رفض بأسباب محدّدة، و**`0`** إصلاحات صامتة؛
+- في خطة الملخّص: أب **`1`**، ومُخبَر **`1`**، و**`2`** إيقاظ عبر الروابط، ولا أحد يُبلَّغ مرتين؛
+- سياق إقلاع من **`468 / 480`** حرفًا، وبنفس البايتات في كل تشغيل.
+
+</div>
+
+---
+
+## 1. المشكلة الأساسية: جذر واحد مفروض، أو لا خريطة أصلًا
+
+المساعد الذي يعيش في محادثات كثيرة يفشل بإحدى طريقتين:
+
+- **كل شيء تحت جذر واحد:** إذا عُلّقت كل الغرف تحت محادثة «رئيسية» واحدة، فلا مكان لفريق ثانٍ أو لوكيل خارجي، وكل محادثة ترث سياق الجذر سواء احتاجته أم لا.
+- **لا خريطة أصلًا:** إذا كانت المحادثات جزرًا منفصلة، فالمهمة لا ترى القناة التي جاءت منها، ولا أحد يسمع حين تنتهي، ويعيد الشخص ما قرّرته محادثة أخرى من قبل. ولصق كل شيء في كل مكان بدلًا من ذلك يجلب <Term id="context-rot" lang="ar">تلوّث السياق</Term>.
+
+<figure class="focus-figure">
+<svg class="focus-svg" viewBox="0 0 720 260" role="img" aria-label="جذر واحد مفروض مقابل شجرة تبدأ من المساحات">
+  <rect x="378" y="10" width="334" height="240" rx="10" fill="var(--bg)" stroke="var(--border)" stroke-width="1.5" />
+  <text x="545" y="36" text-anchor="middle" fill="var(--text)" font-size="13.5" font-weight="700">جذر واحد مفروض</text>
+  <rect x="485" y="52" width="120" height="30" rx="6" fill="var(--bg-soft)" stroke="var(--border)" />
+  <text x="545" y="71" text-anchor="middle" fill="var(--text)" font-size="11.5">Main (الجذر الوحيد)</text>
+  <line x1="545" y1="82" x2="450" y2="112" stroke="var(--muted)" stroke-width="1.3" />
+  <line x1="545" y1="82" x2="545" y2="112" stroke="var(--muted)" stroke-width="1.3" />
+  <line x1="545" y1="82" x2="640" y2="112" stroke="var(--muted)" stroke-width="1.3" />
+  <rect x="400" y="112" width="100" height="28" rx="6" fill="var(--bg-soft)" stroke="var(--border)" stroke-dasharray="4 3" />
+  <text x="450" y="130" text-anchor="middle" fill="var(--muted)" font-size="11">eng للفريق؟</text>
+  <rect x="495" y="112" width="100" height="28" rx="6" fill="var(--bg-soft)" stroke="var(--border)" />
+  <text x="545" y="130" text-anchor="middle" fill="var(--text)" font-size="11">garden</text>
+  <rect x="590" y="112" width="100" height="28" rx="6" fill="var(--bg-soft)" stroke="var(--border)" />
+  <text x="640" y="130" text-anchor="middle" fill="var(--text)" font-size="11">launch</text>
+  <text x="545" y="178" text-anchor="middle" fill="var(--muted)" font-size="11">لا مكان لفريق أو لوكيل خارجي</text>
+  <text x="545" y="196" text-anchor="middle" fill="var(--muted)" font-size="11">إلّا تحت Main لشخص ما.</text>
+  <text x="545" y="226" text-anchor="middle" fill="var(--muted)" font-size="11">وكل غرفة ترث سياق Main.</text>
+
+  <rect x="8" y="10" width="334" height="240" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.8" />
+  <text x="175" y="36" text-anchor="middle" fill="var(--accent)" font-size="13.5" font-weight="700">bunyan-scope: الجذور هي المساحات</text>
+  <rect x="132" y="52" width="196" height="30" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+  <text x="230" y="71" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="600">مساحة شخصية (الرئيسية: main)</text>
+  <rect x="20" y="52" width="100" height="30" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+  <text x="70" y="71" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="600">مساحة الفريق</text>
+  <rect x="268" y="96" width="60" height="26" rx="6" fill="var(--bg-soft)" stroke="var(--border)" />
+  <text x="298" y="113" text-anchor="middle" fill="var(--text)" font-size="10.5">main</text>
+  <rect x="198" y="96" width="62" height="26" rx="6" fill="var(--bg-soft)" stroke="var(--border)" />
+  <text x="229" y="113" text-anchor="middle" fill="var(--text)" font-size="10.5">launch</text>
+  <rect x="132" y="96" width="58" height="26" rx="6" fill="var(--bg-soft)" stroke="var(--border)" />
+  <text x="161" y="113" text-anchor="middle" fill="var(--text)" font-size="10.5">garden</text>
+  <rect x="40" y="96" width="60" height="26" rx="6" fill="var(--bg-soft)" stroke="var(--border)" />
+  <text x="70" y="113" text-anchor="middle" fill="var(--text)" font-size="10.5">eng</text>
+  <line x1="229" y1="122" x2="229" y2="140" stroke="var(--accent)" stroke-width="1.4" />
+  <rect x="186" y="140" width="86" height="26" rx="6" fill="var(--bg)" stroke="var(--accent)" />
+  <text x="229" y="157" text-anchor="middle" fill="var(--text)" font-size="10.5">مهمة Ship v2</text>
+  <line x1="229" y1="166" x2="229" y2="184" stroke="var(--accent)" stroke-width="1.4" />
+  <rect x="180" y="184" width="98" height="26" rx="6" fill="var(--bg)" stroke="var(--accent)" />
+  <text x="229" y="201" text-anchor="middle" fill="var(--text)" font-size="10.5">مهمة فرعية Fix CI</text>
+  <line x1="70" y1="122" x2="70" y2="140" stroke="var(--accent)" stroke-width="1.4" />
+  <rect x="20" y="140" width="100" height="26" rx="6" fill="var(--bg)" stroke="var(--accent)" />
+  <text x="70" y="157" text-anchor="middle" fill="var(--text)" font-size="10.5">مهمة release-notes</text>
+  <text x="175" y="236" text-anchor="middle" fill="var(--muted)" font-size="11">القنوات مسطّحة؛ والعمق في الخيوط والمهام.</text>
+</svg>
+<figcaption>الشكل 1: الجذر الواحد المفروض لا يترك مكانًا لمساحة ثانية؛ أمّا bunyan-scope فتبدأ الشجرة من المساحات، وتُبقي القنوات مسطّحة، وتضع العمق في النطاقات المحدودة.</figcaption>
+</figure>
+
+---
+
+## 2. المساحات في الجذر، والعمر يحدّد الشكل
+
+<Term id="space" lang="ar">المساحة</Term> وعاء يضمّ الأشخاص والوكلاء والمحادثات، وهي حدّ العضوية والذاكرة. و**النطاق** (`Scope`) محادثة واحدة داخل مساحة واحدة فقط. لكل نطاق **عمر**، والعمر يحدّد أين يمكن أن يجلس:
+
+| العمر | الاسم الذي يراه المستخدم | يجلس تحت | هل يتداخل؟ |
+| --- | --- | --- | --- |
+| `Lifetime::Ongoing` | قناة | مساحته (`Parent::Space`) | أبدًا: القنوات مسطّحة |
+| `Lifetime::Bounded(BoundedKind::Thread)` | خيط | نطاق أب في نفس المساحة | نعم |
+| `Lifetime::Bounded(BoundedKind::Task)` | مهمة (ومهمة فرعية تحت مهمة) | نطاق أب في نفس المساحة | نعم |
+
+هكذا تعمل مساحات الدردشة في الواقع: المحادثة المستمرة *مكان*، والأماكن لا تتداخل؛ والمحادثة المحدودة *مشوار*، والمشاوير تنقسم إلى مشاوير أصغر. ويمكن للمساحة أن تسمّي قناة واحدة <Term id="home-channel" lang="ar">قناتها الرئيسية</Term>، فتكون أبًا لكل قنوات المساحة الأخرى عند الصعود فقط.
+
+```mermaid
+flowchart TD
+  P["Space: personal"] --> M["main (home Channel)"]
+  P --> L["launch (Channel)"]
+  P --> G["garden (Channel)"]
+  L --> S["Ship v2 (Task)"]
+  S --> F["Fix CI (Subtask)"]
+  G --> T["tomatoes (Thread)"]
+  L -. "roll-ups go to the home" .-> M
+  G -. "roll-ups go to the home" .-> M
+  Q["Space: team (no home)"] --> E["eng (Channel)"]
+  E --> R["release-notes (Task)"]
+```
+
+**بناء متسامح وبوّابات صارمة:** الدالة `ScopeTree::with_homes` لا تفشل أبدًا: قد تذكر الصفوف المخزّنة أبًا مفقودًا، أو تشير إلى نفسها، أو تكوّن حلقة كتبها خطأ قديم، وكل جولة تحفظ ما زارته وتتوقف بأمان. البوّابات وحدها هي التي ترفض، وتطبَّق على التغييرات الجديدة:
+
+| البوّابة | سبب الرفض |
+| --- | --- |
+| قناة جديدة تحت نطاق | `OngoingMustSitUnderSpace` |
+| خيط أو مهمة بلا نطاق أب | `BoundedNeedsParentScope` |
+| أب من مساحة أخرى | `CrossSpaceParent` |
+| نطاق تحت أحد أحفاده | `Cycle` |
+| نطاق محدود يُنقل خارج قناته | `CrossChannelParent` |
+| أكثر من `MAX_TREE_DEPTH = 16` من الآباء (القناة الرئيسية تُحسب، والنقل يحسب الفرع كله) | `TooDeep` |
+| إعطاء القناة الرئيسية أبًا، أو جعلها محدودة | `HomeCannotHaveParent` و`HomeCannotBeBounded` |
+
+<details>
+<summary>الأسئلة التي تجيب عنها الشجرة (`tree.rs`)</summary>
+
+- `parent_of(id)`: الأب المخزّن للنطاق المحدود، والقناة الرئيسية للقناة، ولا شيء (`None`) للقناة الرئيسية نفسها.
+- `ancestors(id)`: الأقرب أولًا، ويتوقف عند أي تكرار؛ و`depth(id)` طوله.
+- `top_channel(id)`: النطاق نفسه إن كان مستمرًا، وإلّا أقرب أب مستمر (و`None` لسلسلة مقطوعة).
+- `children(id)` و`descendants(id)`: مرتّبة حسب المعرّف، بالعرض أولًا.
+- `inheritance_chain(id, include_home)`: ترتيب وراثة الإعدادات؛ ومع `include_home = false` لا تنتقل إعدادات القناة الرئيسية على أنها إعدادات الابن.
+- `channels(space)` و`is_subtask(id)`.
+
+</details>
+
+---
+
+## 3. بطاقات النطاق: وحدة السياق المشترك
+
+لكل نطاق <Term id="scope-card" lang="ar">بطاقة</Term> لا تزيد على `CARD_MAX_CHARS = 1,500` حرف: هدفه، وما تقرّر، وما بقي مفتوحًا. النطاقات الأخرى تقرأ البطاقة، لا السجلّ.
+
+1. **التكلفة:** البطاقة محدودة الحجم؛ والسجلّ ليس كذلك.
+2. **الجودة:** السياق الطويل قليل الصلة يُضعف جودة الإجابة قبل امتلاء النافذة بكثير (*Lost in the Middle*، ليو وآخرون 2023). والبطاقة ملخّص اختارته المحادثة نفسها، لا تخمين أداة ضغط.
+3. **حدّ نظيف:** يمكن لجلسة جديدة أن تبدأ من البطاقة والرسائل التي بعدها، فلا يُعاد تشغيل ما هو أقدم منها.
+
+تقصّ `validate_card` الفراغات، وترفض البطاقة الفارغة (`CardRefusal::Empty`) أو التي تتجاوز الحدّ (`CardRefusal::TooLong { len, max }`). والطول يُحسب بالأحرف لا بالبايتات، فتحصل البطاقة العربية على نفس المساحة التي تحصل عليها الإنجليزية.
+
+---
+
+## 4. الروابط النوعية الجانبية
+
+الشجرة تقول من فوق من. لكن العمل يعبرها جانبيًا، فيمكن ربط النطاقات بـ <Term id="typed-link" lang="ar">رابط نوعي</Term>:
+
+| `LinkKind` | معناه | الملخّص الصاعد من المصدر... |
+| --- | --- | --- |
+| `depends_on` | المصدر ينتظر الهدف | ملخّص الهدف يوقظ المصدر |
+| `informs` | نتيجة المصدر تهمّ الهدف | ملخّص المصدر يوقظ الهدف ويراه |
+| `relates_to` | يتشاركان السياق عبر البطاقات | لا يوقظ أحدًا |
+
+تفحص `ScopeTree::validate_link` بالترتيب: لا ربط للنطاق بنفسه (`SelfLink`)، والطرفان موجودان (`MissingScope`)، والملاحظة لا تتجاوز `LINK_NOTE_MAX_CHARS = 500` (`NoteTooLong`)، و`depends_on` الجديد لا يغلق حلقة (`DependencyCycle`). الملاحظة الفارغة تُحذف، وطرفا `relates_to` يُخزّنان مرتّبين فلا يتكرر الزوج نفسه.
+
+```mermaid
+flowchart LR
+  RN["release-notes"] -->|"depends_on"| SV["Ship v2"]
+  SV -->|"informs"| GA["garden"]
+  SV -. "depends_on release-notes? refused: DependencyCycle" .-> RN
+```
+
+<details>
+<summary>فحص الحلقة والسمة `LinkEdge` (`link.rs`)</summary>
+
+يُرفض الرابط الجديد «`from` ينتظر `to`» إذا كان `from` قابلًا للوصول من `to` عبر روابط `depends_on` الموجودة. الدالة `depends_on_reaches` بحث بالعمق مع مجموعة ما زُرناه، فتكلفتها $O(V + E)$ لكل إضافة، وتنتهي حتى لو كانت البيانات المخزّنة فيها حلقة.
+
+يقرأ المضيف صفوف الروابط المخزّنة عنده عبر السمة `LinkEdge<Sc>` (`source` و`target` و`kind`)، فتُفحص الصفوف في مكانها بلا نسخ. والثلاثية `(from, to, LinkKind)` و`ScopeLink` تطبّقانها أيضًا.
+
+</details>
+
+---
+
+## 5. قواعد القراءة واحتواء الجمهور
+
+تسمح `may_read(reader, target, links)` بقراءة: القارئ نفسه، وكل آبائه، وكل أحفاده، وكل من يرتبط به مباشرة في أي اتجاه. وتعطي `check_read` سببًا حين يكون الجواب لا (`UnknownScope` و`NotAllowed`)، وتُدرج `readable_nodes` كل النطاقات المحمّلة التي يمكن للقارئ قراءتها.
+
+هذا جواب **بنيوي**: «هل المحادثتان متصلتان؟». وليس أبدًا «هل يحقّ لهذا الشخص أن يرى؟». على المضيف أن يجمعه مع فحص الصلاحيات عنده قبل بناء السياق. والقاعدة السليمة هي <Term id="audience-containment" lang="ar">احتواء الجمهور</Term>: يغذّي المصدرُ القارئَ فقط إذا كان كل من يرى القارئ يرى المصدر أيضًا، $\text{viewers}(\text{source}) \supseteq \text{viewers}(\text{reader})$. فيمكن لقناة خاصة أن تقرأ بطاقة قناة عامة، والعكس لا. والحزمة لا تعرف شيئًا عن الأشخاص عن قصد؛ فيصفّي المضيف `readable_nodes` أولًا.
+
+---
+
+## 6. الملخّص الصاعد: من يسمع بالنتيجة؟
+
+حين ينتهي نطاق محدود، أو يتعطّل، أو يسأل، أو يتقدّم خطوة في خطته، يرسل ملخّصًا قصيرًا إلى الأعلى. وتعيد `rollup_targets(source, links)` الخطة:
+
+<figure class="focus-figure">
+<svg class="focus-svg" viewBox="0 0 720 220" role="img" aria-label="خطة الملخّص الصاعد من Ship v2">
+  <rect x="270" y="88" width="180" height="44" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6" />
+  <text x="360" y="108" text-anchor="middle" fill="var(--accent)" font-size="12.5" font-weight="700">تنتهي Ship v2</text>
+  <text x="360" y="124" text-anchor="middle" fill="var(--muted)" font-size="10.5">rollup_targets(ship-v2)</text>
+
+  <line x1="360" y1="88" x2="360" y2="52" stroke="var(--accent)" stroke-width="1.6" />
+  <rect x="270" y="14" width="180" height="38" rx="8" fill="var(--bg)" stroke="var(--accent)" />
+  <text x="360" y="31" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">الأب: launch</text>
+  <text x="360" y="46" text-anchor="middle" fill="var(--muted)" font-size="10.5">رسالة ملخّص ظاهرة</text>
+
+  <line x1="270" y1="110" x2="200" y2="110" stroke="var(--accent)" stroke-width="1.6" />
+  <rect x="14" y="86" width="186" height="48" rx="8" fill="var(--bg)" stroke="var(--accent)" />
+  <text x="107" y="106" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">informs: garden</text>
+  <text x="107" y="124" text-anchor="middle" fill="var(--muted)" font-size="10.5">ترى الملخّص وتُوقَظ</text>
+
+  <line x1="450" y1="110" x2="520" y2="110" stroke="var(--accent)" stroke-width="1.6" />
+  <rect x="520" y="86" width="186" height="48" rx="8" fill="var(--bg)" stroke="var(--accent)" />
+  <text x="613" y="106" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">depends_on: release-notes</text>
+  <text x="613" y="124" text-anchor="middle" fill="var(--muted)" font-size="10.5">تُوقَظ بحدث رابط</text>
+
+  <rect x="200" y="160" width="320" height="44" rx="8" fill="var(--bg-soft)" stroke="var(--border)" />
+  <text x="360" y="179" text-anchor="middle" fill="var(--text)" font-size="11.5">relates_to لا يوقظ أحدًا؛ والأب لا يُبلَّغ مرتين؛</text>
+  <text x="360" y="196" text-anchor="middle" fill="var(--text)" font-size="11.5">والمصدر لا يُبلّغ نفسه.</text>
+</svg>
+<figcaption>الشكل 2: خطة الملخّص الصاعد لـ Ship v2: الأب launch، والمُخبَرون [garden]، والمُوقَظون [garden, release-notes].</figcaption>
+</figure>
+
+- `parent`: الأب المباشر؛ وللقناة هو القناة الرئيسية لمساحتها (`#launch` تصعد إلى `#main`؛ و`#eng` في مساحة بلا قناة رئيسية لا تصعد إلى أي مكان)؛
+- `informs_recipients`: كل نطاق يُخبره المصدر، ما عدا المصدر والأب؛
+- `link_recipients`: كل نطاق ينتظر المصدر، وكل نطاق يُخبره، ما عدا المصدر والأب.
+
+القائمتان مرتّبتان وبلا تكرار. هذا يشبه تجميع حالة العمل في هيكل تقسيم العمل، مع إضافة الحواف الجانبية لمخطط الاعتماديات (قارنه بـ <Term id="weighted-progress-rollup" lang="ar">الجمع التراكمي الموزون</Term> في `bunyan-focus`، الذي يجمع *كم تقدّمنا*، لا *من يسمع*).
+
+---
+
+## 7. سياق الإقلاع ضمن ميزانية
+
+تحوّل `assemble_context(input, budget)` البطاقات والرسائل التي جمعها المضيف إلى كتلة نصية واحدة لا تتجاوز أبدًا `budget.max_chars` حرفًا، بترتيب أولوية ثابت:
+
+```mermaid
+flowchart TD
+  A["1. Own Card"] --> B["2. Parent Card (skipped if it is the own Card)"]
+  B --> C["3. Home Card (skipped if own or parent)"]
+  C --> D["4. Anchor chain: newest max_anchor_chain lines"]
+  D --> E["5. Linked Cards: depends_on, informs, relates_to; newest first; up to max_linked_cards"]
+  E --> F["Overflow: other linked Scopes named on one line"]
+  F --> G["6. Recent messages: newest max_recents, shown oldest first"]
+```
+
+هو ملء جشع حسب فئة الأولوية، لا حقيبة ظهر مثالية (قارنه بـ <Term id="knapsack-selection" lang="ar">الاختيار بالحقيبة</Term> في `bunyan-compact`): البطاقة الأعلى في الترتيب أهمّ دائمًا من أي شيء تحتها، فالترتيب الجشع هو الصحيح هنا، والنتيجة ثابتة. تُقصّ البطاقات بـ `...` إن لم تتّسع؛ أمّا سطور الرسائل والبطاقات المرتبطة فتدخل كاملة أو لا تدخل، لأن نصف رسالة يضلّل أكثر من رسالة غائبة.
+
+`Budget::default()` تعني `8,000` حرف، و`8` بطاقات مرتبطة، وسلسلة مرساة من `8` أسطر، و`20` رسالة حديثة. و`Budget::boot()` نفسها مع `max_recents = 0`: **أول جولة** في الجلسة تحمل البطاقات بلا الرسائل الحديثة، لأن سجلّ الجلسة يأتي بعدها. والثبات مهمّ هنا: الذاكرة المؤقتة للطلب عند المزوّد تعمل على البداية، فنفس حالة النطاق يجب أن تعطي نفس البايتات، وإلّا دفعت كل إعادة تشغيل ثمن الطلب كاملًا (انظر <Term id="prefix-stability" lang="ar">ثبات البداية</Term>).
+
+سياق الإقلاع لـ Ship v2 في مثال التشغيل، مع `max_chars = 480`:
+
+```text
+This scope's card (Ship v2):
+Release v2 on Friday. Blocked on CI only: the macOS job times out on the cache step.
+
+Parent scope's card (launch):
+Launch plan for v2: release, notes, demo.
+
+Home channel card:
+This week: ship v2, plant tomatoes.
+
+Anchor message chain:
+- Owner: Can we ship v2 this week?
+
+Linked scopes:
+- release-notes [depends_on]: Draft ready; waits on the final build number.
+- garden [informs] — the demo plot needs the release: Spring planting plan.
+
+[468 of 480 characters; linked in full: ["release-notes", "garden"]; recent messages: 0]
+```
+
+وتأخذ `assemble_context_with(input, budget, labels)` عناوين المضيف نفسه عبر `ContextLabels`، فالمضيف الذي يعتمد الحزمة يحافظ على نصّ طلبه بالحرف، ومعه ذاكرته المؤقتة.
+
+---
+
+## 8. ربط الحزمة بمضيف
+
+```rust
+use bunyan_scope::{Budget, LinkKind, Lifetime, Parent, ScopeNode, ScopeTree};
+
+let tree: ScopeTree<&str, u32> = ScopeTree::with_homes(
+    [
+        ScopeNode::channel(1, "personal"),  // main, the home
+        ScopeNode::channel(2, "personal"),  // launch
+        ScopeNode::task(10, "personal", 2), // Ship v2
+        ScopeNode::task(11, "personal", 10), // Fix CI
+    ],
+    [("personal", 1)],
+);
+
+assert_eq!(tree.ancestors(&11), vec![10, 2, 1]);
+assert_eq!(tree.top_channel(&11), Some(2));
+assert!(tree
+    .validate_new_scope(&"personal", &Parent::Scope(2), Lifetime::Ongoing)
+    .is_err()); // Channels never nest
+
+let links = [(10, 2, LinkKind::Informs)];
+assert_eq!(tree.rollup_targets(&11, &links).parent, Some(10));
+assert_eq!(Budget::boot().max_recents, 0);
+```
+
+- **المعرّفات:** تقبل `ScopeTree<Sp, Sc, M>` أي معرّف مساحة ونطاق من نوع `Ord + Clone`، وأي معرّف لرسالة المرساة (`M` افتراضيًا `u64`).
+- **الروابط:** طبّق `LinkEdge<Sc>` على صفوف الروابط المخزّنة.
+- **الأوقات:** تقبل `CardEntry<Sc, T>` أي نوع وقت قابل للترتيب `Ord`؛ ولا يُستخدم منه إلا الترتيب.
+- **جذر واحد اليوم:** المضيف الذي كان لديه جذر واحد مفروض يجعله القناة الرئيسية لمساحته الوحيدة، فيبقى سلوكه كما هو.
+
+---
+
+## 9. حدود الصدق والخطوات التالية
+
+1. **البنية ليست صلاحية:** الرابط أو الخطّ في الشجرة يقول إن المحادثتين متصلتان، لا إن شخصًا ما يحقّ له رؤية الاثنتين. والمضيف الذي يتجاوز فحصه الخاص سيسرّب المعلومات.
+2. **قناة رئيسية واحدة لكل مساحة:** أول قناة صالحة تُسمّى هي التي تُعتمد؛ والمساحة التي تريد مركزين تجعل الثاني قناة عادية بروابط `informs`.
+3. **البطاقات تتقادم:** الحزمة تفحص حجم البطاقة لا صدقها. والبطاقة التي لا يحدّثها أحد بعد قرار ما تضلّل كل نطاق يقرؤها.
+4. **الأحرف تقريب للوحدات النصية:** الحرف ليس وحدة نصية (`token`)، والنسبة تختلف بين الكتابات. فمن لديه حدّ صارم بالوحدات النصية يضبط `max_chars` من نسبة مقيسة للغاته.
+5. **الملء الجشع قد يترك مساحة فارغة:** البطاقة المرتبطة الطويلة التي لا تتّسع تُذكر باسمها ولا تُقصّ، حتى لو كانت بطاقة أقصر بعدها ستتّسع جزئيًا.
+
+جاهز لقراءة الشيفرة؟ اتبع الجولة المرقّمة داخل [`crates/bunyan-scope/src/lib.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-scope/src/lib.rs)، واقرأ [`CONCEPTS.md`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-scope/docs/CONCEPTS.md)، أو شغّل مثال التشغيل:
+
+```bash
+cargo run -p bunyan-scope --example walkthrough
+```

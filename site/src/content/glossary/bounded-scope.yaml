@@ -1,0 +1,28 @@
+en:
+  title: "Bounded Scope (Thread, Task)"
+  short_intuition: "A conversation that exists to finish something. It always has a parent Scope in the same Space."
+  real_life_example: "From the message \"Can we ship v2 this week?\" in #launch, a Task Ship v2 opens; under it, a Subtask Fix CI. Fix CI's ancestors are [Ship v2, #launch, #main]."
+  full_explanation: |
+    A bounded Scope (`Lifetime::Bounded`) is an *errand*: a reply **Thread** (`BoundedKind::Thread`) or a **Task** (`BoundedKind::Task`). A Task whose parent is a Task is a Subtask (`ScopeTree::is_subtask`). It may branch from an **anchor** message in its parent.
+
+    The gates make sure it always has a parent Scope (`BoundedNeedsParentScope`), in the same Space (`CrossSpaceParent`), never its own ancestor (`Cycle`), and never deeper than `MAX_TREE_DEPTH = 16` ancestors (`TooDeep`). Moving a bounded Scope counts the whole subtree it carries.
+
+    When it finishes, blocks or asks, it sends a roll-up to its parent.
+
+ar:
+  title: "النطاق المحدود (خيط، مهمة)"
+  short_intuition: "محادثة موجودة لإنهاء شيء ما. لها دائمًا نطاق أب في نفس المساحة."
+  real_life_example: "من رسالة «هل نطلق الإصدار 2 هذا الأسبوع؟» في `#launch` تُفتح مهمة Ship v2، وتحتها مهمة فرعية Fix CI. آباء Fix CI بالترتيب: `[Ship v2, #launch, #main]`."
+  full_explanation: |
+    النطاق المحدود (`Lifetime::Bounded`) *مهمّة تنتهي*: إمّا **خيط** ردود (`BoundedKind::Thread`) أو **مهمة** (`BoundedKind::Task`). المهمة التي أبوها مهمة هي مهمة فرعية (`ScopeTree::is_subtask`). ويمكن أن يتفرّع من **رسالة مرساة** في أبيه.
+
+    تتأكد البوّابات أن له دائمًا نطاقًا أبًا (`BoundedNeedsParentScope`)، في نفس المساحة (`CrossSpaceParent`)، وأنه لا يصبح جدًّا لنفسه (`Cycle`)، ولا يتجاوز `MAX_TREE_DEPTH = 16` من الآباء (`TooDeep`). وعند نقل نطاق محدود يُحسب عمق كل الفرع الذي يحمله.
+
+    حين ينتهي أو يتعطّل أو يسأل، يرسل ملخّصًا صاعدًا إلى أبيه.
+
+related:
+  - ongoing-scope
+  - rollup-plan
+  - dual-task-dag
+modules:
+  - scope

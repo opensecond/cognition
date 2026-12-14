@@ -1,0 +1,338 @@
+---
+title: "bunyan-scope: Space-Rooted Conversation Trees, Scope Cards & Boot Context"
+crateName: "bunyan-scope"
+description: "Inside bunyan-scope: a Space-rooted tree of flat Channels and bounded Threads and Tasks, 1,500-character Scope Cards, typed depends_on / informs / relates_to links, structural read rules, roll-up plans, and budgeted boot context."
+date: 2026-12-15
+status: "live"
+repoPath: "crates/bunyan-scope"
+lang: "en"
+---
+
+import Term from '../../components/Term.astro';
+
+`bunyan-scope` is the eighth pillar in Bunyan. [`bunyan-focus`](../focus/) tracks which topic holds attention *inside* one conversation, and [`bunyan-compact`](../compact/) shrinks one conversation's history. `bunyan-scope` is the **map between conversations**: which conversation sits under which, what each one may read from the others, who hears about an outcome, and what a brand-new session needs to know on its first turn.
+
+Everything inside [`crates/bunyan-scope`](https://github.com/aboudzein/bunyan/tree/main/crates/bunyan-scope) is pure zero-I/O Rust: no filesystem, no network, no clock, no global state, and only `serde` and `thiserror` as dependencies. Unlike its siblings it has no `sqlite` or `mcp` feature: the tree is a view over rows the host already stores, so a second store would only drift from the first.
+
+---
+
+## Before the theory: a real-life example (Input → What Happens → Output)
+
+An assistant keeps a personal <Term id="space" lang="en">Space</Term> whose <Term id="home-channel" lang="en">home Channel</Term> is `#main`, plus `#launch` and `#garden`. A team Space holds `#eng` and has no home.
+
+<div class="example-box">
+
+**Input:**
+
+1. In `#launch` you ask *"Can we ship v2 this week?"*. The assistant opens a Task **Ship v2** from that message and, under it, a Subtask **Fix CI**.
+2. In `#garden` a reply Thread about tomatoes starts.
+3. The team's Task **release-notes** waits on Ship v2, and Ship v2's outcome matters to `#garden` (the demo plot needs the release).
+4. Later, someone tries to put a new Channel inside `#launch`, a team Thread under `#main`, and a link *Ship v2 depends on release-notes*.
+5. Ship v2 finishes. Then a new model session starts in Ship v2 with a **`480`-character** budget.
+
+**What Happens:**
+
+1. **Space-rooted tree:** `#launch` and `#garden` are <Term id="ongoing-scope" lang="en">ongoing Scopes</Term> directly under the personal Space; Ship v2 and Fix CI are <Term id="bounded-scope" lang="en">bounded Scopes</Term>. Fix CI's ancestors are `[Ship v2, #launch, #main]`, its top Channel is `#launch`, and it is a Subtask.
+2. **Gates:** the nested Channel is refused (`OngoingMustSitUnderSpace`), the team Thread under `#main` is refused (`CrossSpaceParent`), and the link back is refused (`DependencyCycle`), because release-notes already depends on Ship v2.
+3. **Read rules:** Fix CI may read `#main` and Ship v2 (its tree line), but not `#garden`, the tomatoes Thread or release-notes (no line, no link).
+4. **<Term id="rollup-plan" lang="en">Roll-up plan</Term>:** Ship v2's roll-up goes to its parent `#launch`; `#garden` sees it because Ship v2 *informs* it; release-notes is woken because it *depends on* Ship v2.
+5. **<Term id="boot-context" lang="en">Boot context</Term>:** the Ship v2 <Term id="scope-card" lang="en">Card</Term>, then `#launch`'s Card, then `#main`'s Card, then the message it branched from, then the linked Cards (the blocker first). No recent messages: the session's own transcript carries them.
+
+**Exact Output:**
+
+- **`3`** refusals with typed reasons, **`0`** silent repairs;
+- **`1`** parent, **`1`** informs recipient and **`2`** link wakes in the roll-up plan, nobody notified twice;
+- a boot context of **`468 / 480`** characters, byte for byte the same on every run.
+
+</div>
+
+---
+
+## 1. The Core Problem: One Forced Root, or No Map at All
+
+An assistant that lives in many conversations fails in one of two ways:
+
+- **Everything under one root.** If every room hangs under a single "main" conversation, a second team or an outside agent has nowhere to go, and every conversation inherits the root's context whether it should or not.
+- **No map at all.** If conversations are unrelated islands, a Task cannot see the Channel it came from, nobody hears when it finishes, and the person repeats what another conversation already settled. Pasting everything everywhere instead brings <Term id="context-rot" lang="en">context rot</Term>.
+
+<figure class="focus-figure">
+<svg class="focus-svg" viewBox="0 0 720 260" role="img" aria-label="A single forced root versus a tree rooted at Spaces">
+  <rect x="8" y="10" width="334" height="240" rx="10" fill="var(--bg)" stroke="var(--border)" stroke-width="1.5" />
+  <text x="175" y="36" text-anchor="middle" fill="var(--text)" font-size="13.5" font-weight="700">One forced root</text>
+  <rect x="115" y="52" width="120" height="30" rx="6" fill="var(--bg-soft)" stroke="var(--border)" />
+  <text x="175" y="71" text-anchor="middle" fill="var(--text)" font-size="11.5">Main (the only root)</text>
+  <line x1="175" y1="82" x2="80" y2="112" stroke="var(--muted)" stroke-width="1.3" />
+  <line x1="175" y1="82" x2="175" y2="112" stroke="var(--muted)" stroke-width="1.3" />
+  <line x1="175" y1="82" x2="270" y2="112" stroke="var(--muted)" stroke-width="1.3" />
+  <rect x="30" y="112" width="100" height="28" rx="6" fill="var(--bg-soft)" stroke="var(--border)" />
+  <text x="80" y="130" text-anchor="middle" fill="var(--text)" font-size="11">launch</text>
+  <rect x="125" y="112" width="100" height="28" rx="6" fill="var(--bg-soft)" stroke="var(--border)" />
+  <text x="175" y="130" text-anchor="middle" fill="var(--text)" font-size="11">garden</text>
+  <rect x="220" y="112" width="100" height="28" rx="6" fill="var(--bg-soft)" stroke="var(--border)" stroke-dasharray="4 3" />
+  <text x="270" y="130" text-anchor="middle" fill="var(--muted)" font-size="11">team eng ?</text>
+  <text x="175" y="178" text-anchor="middle" fill="var(--muted)" font-size="11">A team or an outside agent has no place</text>
+  <text x="175" y="196" text-anchor="middle" fill="var(--muted)" font-size="11">that is not under someone's Main.</text>
+  <text x="175" y="226" text-anchor="middle" fill="var(--muted)" font-size="11">Every room inherits Main's context.</text>
+
+  <rect x="378" y="10" width="334" height="240" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.8" />
+  <text x="545" y="36" text-anchor="middle" fill="var(--accent)" font-size="13.5" font-weight="700">bunyan-scope: rooted at Spaces</text>
+  <rect x="392" y="52" width="196" height="30" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+  <text x="490" y="71" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="600">Space: personal (home: main)</text>
+  <rect x="600" y="52" width="100" height="30" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+  <text x="650" y="71" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="600">Space: team</text>
+  <rect x="392" y="96" width="60" height="26" rx="6" fill="var(--bg-soft)" stroke="var(--border)" />
+  <text x="422" y="113" text-anchor="middle" fill="var(--text)" font-size="10.5">main</text>
+  <rect x="460" y="96" width="62" height="26" rx="6" fill="var(--bg-soft)" stroke="var(--border)" />
+  <text x="491" y="113" text-anchor="middle" fill="var(--text)" font-size="10.5">launch</text>
+  <rect x="530" y="96" width="58" height="26" rx="6" fill="var(--bg-soft)" stroke="var(--border)" />
+  <text x="559" y="113" text-anchor="middle" fill="var(--text)" font-size="10.5">garden</text>
+  <rect x="620" y="96" width="60" height="26" rx="6" fill="var(--bg-soft)" stroke="var(--border)" />
+  <text x="650" y="113" text-anchor="middle" fill="var(--text)" font-size="10.5">eng</text>
+  <line x1="491" y1="122" x2="491" y2="140" stroke="var(--accent)" stroke-width="1.4" />
+  <rect x="452" y="140" width="78" height="26" rx="6" fill="var(--bg)" stroke="var(--accent)" />
+  <text x="491" y="157" text-anchor="middle" fill="var(--text)" font-size="10.5">Task Ship v2</text>
+  <line x1="491" y1="166" x2="491" y2="184" stroke="var(--accent)" stroke-width="1.4" />
+  <rect x="452" y="184" width="78" height="26" rx="6" fill="var(--bg)" stroke="var(--accent)" />
+  <text x="491" y="201" text-anchor="middle" fill="var(--text)" font-size="10.5">Subtask Fix CI</text>
+  <line x1="650" y1="122" x2="650" y2="140" stroke="var(--accent)" stroke-width="1.4" />
+  <rect x="594" y="140" width="112" height="26" rx="6" fill="var(--bg)" stroke="var(--accent)" />
+  <text x="650" y="157" text-anchor="middle" fill="var(--text)" font-size="10.5">Task release-notes</text>
+  <text x="545" y="236" text-anchor="middle" fill="var(--muted)" font-size="11">Channels are flat; depth lives in Threads and Tasks.</text>
+</svg>
+<figcaption>Figure 1: A single forced root leaves no room for a second Space; bunyan-scope roots the tree at Spaces, keeps Channels flat, and puts depth in bounded Scopes.</figcaption>
+</figure>
+
+---
+
+## 2. Spaces at the Root, Lifetime Decides Shape
+
+A <Term id="space" lang="en">Space</Term> is a container for people, agents and conversations, and the boundary for membership and memory. A **Scope** is one conversation inside exactly one Space. Every Scope has a **lifetime**, and the lifetime decides where it may sit:
+
+| Lifetime | User-facing word | Sits under | Can nest? |
+| --- | --- | --- | --- |
+| `Lifetime::Ongoing` | Channel | its Space (`Parent::Space`) | never: Channels are flat |
+| `Lifetime::Bounded(BoundedKind::Thread)` | Thread | a parent Scope in the same Space | yes |
+| `Lifetime::Bounded(BoundedKind::Task)` | Task (a Subtask under a Task) | a parent Scope in the same Space | yes |
+
+Chat workspaces work this way in practice: an ongoing conversation is a *place*, and places do not nest; a bounded conversation is an *errand*, and errands split into smaller errands. A Space may name one Channel its <Term id="home-channel" lang="en">home</Term>, which acts as the parent of every other Channel of that Space for upward walks only.
+
+```mermaid
+flowchart TD
+  P["Space: personal"] --> M["main (home Channel)"]
+  P --> L["launch (Channel)"]
+  P --> G["garden (Channel)"]
+  L --> S["Ship v2 (Task)"]
+  S --> F["Fix CI (Subtask)"]
+  G --> T["tomatoes (Thread)"]
+  L -. "roll-ups go to the home" .-> M
+  G -. "roll-ups go to the home" .-> M
+  Q["Space: team (no home)"] --> E["eng (Channel)"]
+  E --> R["release-notes (Task)"]
+```
+
+**Lenient building, strict gates.** `ScopeTree::with_homes` never fails: stored rows may name a missing parent, point at themselves, or form a cycle written by an old bug, and every walk keeps a seen-set and stops safely. Only the gates refuse things, and they apply to new changes:
+
+| Gate | Refusal |
+| --- | --- |
+| A new Channel under a Scope | `OngoingMustSitUnderSpace` |
+| A Thread or Task with no parent Scope | `BoundedNeedsParentScope` |
+| A parent in another Space | `CrossSpaceParent` |
+| A Scope under its own descendant | `Cycle` |
+| A bounded Scope moved out of its Channel | `CrossChannelParent` |
+| More than `MAX_TREE_DEPTH = 16` ancestors (the home counts; a move counts the whole subtree) | `TooDeep` |
+| A home Channel given a parent, or made bounded | `HomeCannotHaveParent`, `HomeCannotBeBounded` |
+
+<details>
+<summary>Walks the tree answers (`tree.rs`)</summary>
+
+- `parent_of(id)`: the stored parent for a bounded Scope, the Space's home for a Channel, `None` for the home itself.
+- `ancestors(id)`: closest first, stopping on any repeat; `depth(id)` is its length.
+- `top_channel(id)`: the Scope itself when ongoing, else its nearest ongoing ancestor (`None` for a dangling chain).
+- `children(id)` and `descendants(id)`: sorted by id, breadth first.
+- `inheritance_chain(id, include_home)`: the order settings are inherited in; with `include_home = false`, the home's own settings never pass for a child's.
+- `channels(space)` and `is_subtask(id)`.
+
+</details>
+
+---
+
+## 3. Scope Cards: the Unit of Shared Context
+
+Each Scope keeps a <Term id="scope-card" lang="en">Scope Card</Term> of at most `CARD_MAX_CHARS = 1,500` characters: its goal, what is decided and what is open. Other Scopes read the Card, never the transcript.
+
+1. **Cost:** a Card is bounded; a transcript is not.
+2. **Quality:** long, loosely related context lowers answer quality well before the window is full (*Lost in the Middle*, Liu et al. 2023). A Card is the summary the conversation chose, not a compressor's guess.
+3. **A clean boundary:** a fresh session can start from the Card and the messages after it, so nothing older than the Card is replayed.
+
+`validate_card` trims the text and refuses an empty Card (`CardRefusal::Empty`) or one over the limit (`CardRefusal::TooLong { len, max }`). Length is counted in Unicode scalar values, not bytes, so an Arabic or emoji Card gets the same room as an English one.
+
+---
+
+## 4. Typed Sideways Links
+
+The tree says who is above whom. Work also crosses it, so Scopes can be joined by a <Term id="typed-link" lang="en">typed link</Term>:
+
+| `LinkKind` | Reads as | A roll-up from the source... |
+| --- | --- | --- |
+| `depends_on` | `from` waits on `to` | from `to` wakes `from` |
+| `informs` | `from`'s outcome matters to `to` | from `from` wakes `to`, and `to` sees it |
+| `relates_to` | the two share context through their Cards | wakes nobody |
+
+`ScopeTree::validate_link` checks, in order: no self link (`SelfLink`), both endpoints exist (`MissingScope`), the note fits `LINK_NOTE_MAX_CHARS = 500` (`NoteTooLong`), and a new `depends_on` does not close a cycle (`DependencyCycle`). A blank note is dropped, and `relates_to` endpoints are stored sorted so the same pair can never appear twice.
+
+```mermaid
+flowchart LR
+  RN["release-notes"] -->|"depends_on"| SV["Ship v2"]
+  SV -->|"informs"| GA["garden"]
+  SV -. "depends_on release-notes? refused: DependencyCycle" .-> RN
+```
+
+<details>
+<summary>The cycle check and the `LinkEdge` trait (`link.rs`)</summary>
+
+A new link `from depends_on to` is refused when `from` is already reachable from `to` over existing `depends_on` edges. `depends_on_reaches` is a depth-first search with a visited set, so it is $O(V + E)$ per insert and still terminates on cyclic stored data.
+
+Hosts read their own stored link rows through the `LinkEdge<Sc>` trait (`source`, `target`, `kind`), so a slice of database rows is checked in place without copying. A `(from, to, LinkKind)` tuple and `ScopeLink` implement it too.
+
+</details>
+
+---
+
+## 5. Read Rules and Audience Containment
+
+`may_read(reader, target, links)` allows: the reader itself, every ancestor, every descendant, and every direct link peer in either direction. `check_read` gives a reason when the answer is no (`UnknownScope`, `NotAllowed`), and `readable_nodes` lists every loaded Scope the reader may read.
+
+That is a **structural** answer: "are these conversations connected?". It is never "may this person see it?". A host must combine it with its own access check before packing context. A sound rule is <Term id="audience-containment" lang="en">audience containment</Term>: a source may feed a reader only when everyone who can view the reader can also view the source, $\text{viewers}(\text{source}) \supseteq \text{viewers}(\text{reader})$. A private Channel may read a public Channel's Card, never the other way round. The crate knows nothing about people on purpose; the host filters `readable_nodes` first.
+
+---
+
+## 6. Roll-ups: Who Hears About an Outcome
+
+When a bounded Scope finishes, blocks, asks or moves a plan step, it sends a short roll-up upward. `rollup_targets(source, links)` returns the plan:
+
+<figure class="focus-figure">
+<svg class="focus-svg" viewBox="0 0 720 220" role="img" aria-label="Roll-up plan from Ship v2">
+  <rect x="270" y="88" width="180" height="44" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6" />
+  <text x="360" y="108" text-anchor="middle" fill="var(--accent)" font-size="12.5" font-weight="700">Ship v2 finishes</text>
+  <text x="360" y="124" text-anchor="middle" fill="var(--muted)" font-size="10.5">rollup_targets(ship-v2)</text>
+
+  <line x1="360" y1="88" x2="360" y2="52" stroke="var(--accent)" stroke-width="1.6" />
+  <rect x="270" y="14" width="180" height="38" rx="8" fill="var(--bg)" stroke="var(--accent)" />
+  <text x="360" y="31" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">parent: launch</text>
+  <text x="360" y="46" text-anchor="middle" fill="var(--muted)" font-size="10.5">visible roll-up message</text>
+
+  <line x1="450" y1="110" x2="520" y2="110" stroke="var(--accent)" stroke-width="1.6" />
+  <rect x="520" y="86" width="186" height="48" rx="8" fill="var(--bg)" stroke="var(--accent)" />
+  <text x="613" y="106" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">informs: garden</text>
+  <text x="613" y="124" text-anchor="middle" fill="var(--muted)" font-size="10.5">sees the roll-up and is woken</text>
+
+  <line x1="270" y1="110" x2="200" y2="110" stroke="var(--accent)" stroke-width="1.6" />
+  <rect x="14" y="86" width="186" height="48" rx="8" fill="var(--bg)" stroke="var(--accent)" />
+  <text x="107" y="106" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">depends_on: release-notes</text>
+  <text x="107" y="124" text-anchor="middle" fill="var(--muted)" font-size="10.5">woken with a link event</text>
+
+  <rect x="200" y="160" width="320" height="44" rx="8" fill="var(--bg-soft)" stroke="var(--border)" />
+  <text x="360" y="179" text-anchor="middle" fill="var(--text)" font-size="11.5">relates_to wakes nobody; the parent is never told twice;</text>
+  <text x="360" y="196" text-anchor="middle" fill="var(--text)" font-size="11.5">the source never notifies itself.</text>
+</svg>
+<figcaption>Figure 2: The roll-up plan for Ship v2: parent = launch, informs_recipients = [garden], link_recipients = [garden, release-notes].</figcaption>
+</figure>
+
+- `parent`: the direct parent; for a Channel, its Space's home Channel (`#launch` rolls up to `#main`; `#eng` in a Space with no home rolls up nowhere);
+- `informs_recipients`: every Scope the source `informs`, except the source and the parent;
+- `link_recipients`: every Scope that `depends_on` the source plus every Scope it `informs`, except the source and the parent.
+
+Both lists are sorted and have no repeats. This is the status roll-up of a work breakdown structure with the sideways edges of a dependency graph added (compare the <Term id="weighted-progress-rollup" lang="en">weighted progress roll-up</Term> in `bunyan-focus`, which rolls up *how far*, not *who hears*).
+
+---
+
+## 7. Budgeted Boot Context
+
+`assemble_context(input, budget)` turns the Cards and messages the host gathered into one block of text that never has more than `budget.max_chars` characters, in a fixed priority order:
+
+```mermaid
+flowchart TD
+  A["1. Own Card"] --> B["2. Parent Card (skipped if it is the own Card)"]
+  B --> C["3. Home Card (skipped if own or parent)"]
+  C --> D["4. Anchor chain: newest max_anchor_chain lines"]
+  D --> E["5. Linked Cards: depends_on, informs, relates_to; newest first; up to max_linked_cards"]
+  E --> F["Overflow: other linked Scopes named on one line"]
+  F --> G["6. Recent messages: newest max_recents, shown oldest first"]
+```
+
+It is a greedy fill by priority class, not an optimal knapsack (contrast <Term id="knapsack-selection" lang="en">knapsack selection</Term> in `bunyan-compact`): a Card higher in the order is always worth more than anything below it, so the greedy order is the right one, and it is deterministic. Cards are clipped with `...` when they do not fit; message lines and linked Cards are kept whole or left out, because half a message misleads more than a missing one.
+
+`Budget::default()` is `8,000` characters, `8` linked Cards, an `8`-line anchor chain and `20` recent messages. `Budget::boot()` is the same with `max_recents = 0`: a session's **first turn** carries the Cards but not recent messages, because the session's transcript follows. Determinism matters here: a provider's prompt cache is a prefix cache, so the same Scope state must give the same bytes, or every restart pays for the whole prompt again (see <Term id="prefix-stability" lang="en">prefix stability</Term>).
+
+The walkthrough's boot context for Ship v2, at `max_chars = 480`:
+
+```text
+This scope's card (Ship v2):
+Release v2 on Friday. Blocked on CI only: the macOS job times out on the cache step.
+
+Parent scope's card (launch):
+Launch plan for v2: release, notes, demo.
+
+Home channel card:
+This week: ship v2, plant tomatoes.
+
+Anchor message chain:
+- Owner: Can we ship v2 this week?
+
+Linked scopes:
+- release-notes [depends_on]: Draft ready; waits on the final build number.
+- garden [informs] — the demo plot needs the release: Spring planting plan.
+
+[468 of 480 characters; linked in full: ["release-notes", "garden"]; recent messages: 0]
+```
+
+`assemble_context_with(input, budget, labels)` takes the host's own `ContextLabels`, so a host that adopts the crate keeps its prompt text byte for byte, and its prompt cache with it.
+
+---
+
+## 8. Adapting It to a Host
+
+```rust
+use bunyan_scope::{Budget, LinkKind, Lifetime, Parent, ScopeNode, ScopeTree};
+
+let tree: ScopeTree<&str, u32> = ScopeTree::with_homes(
+    [
+        ScopeNode::channel(1, "personal"),  // main, the home
+        ScopeNode::channel(2, "personal"),  // launch
+        ScopeNode::task(10, "personal", 2), // Ship v2
+        ScopeNode::task(11, "personal", 10), // Fix CI
+    ],
+    [("personal", 1)],
+);
+
+assert_eq!(tree.ancestors(&11), vec![10, 2, 1]);
+assert_eq!(tree.top_channel(&11), Some(2));
+assert!(tree
+    .validate_new_scope(&"personal", &Parent::Scope(2), Lifetime::Ongoing)
+    .is_err()); // Channels never nest
+
+let links = [(10, 2, LinkKind::Informs)];
+assert_eq!(tree.rollup_targets(&11, &links).parent, Some(10));
+assert_eq!(Budget::boot().max_recents, 0);
+```
+
+- **Ids:** `ScopeTree<Sp, Sc, M>` takes any `Ord + Clone` Space and Scope ids, and any anchor message id (`M` defaults to `u64`).
+- **Links:** implement `LinkEdge<Sc>` for stored link rows.
+- **Timestamps:** `CardEntry<Sc, T>` takes any `Ord` timestamp; only its order is used.
+- **One root today:** a host that had a single forced root makes it the home Channel of its only Space and keeps its behavior unchanged.
+
+---
+
+## 9. Honest Failure Boundaries & Next Steps
+
+1. **Structure is not access.** A link or a tree line says two conversations are connected, not that a given person may see both. A host that skips its own check will leak.
+2. **One home per Space.** The first valid home named for a Space wins; a Space that wants two hubs models the second as an ordinary Channel with `informs` links.
+3. **Cards go stale.** The crate checks a Card's size, not its truth. A Card nobody updates after a decision misleads every Scope that reads it.
+4. **Characters approximate tokens.** One character is not one token, and the ratio differs by script. Hosts with a tight token limit should set `max_chars` from a measured ratio for their languages.
+5. **Greedy packing can leave space unused.** A long linked Card that does not fit is named, not clipped, even if a shorter one after it would have fit in part.
+
+Ready to inspect the code? Follow the numbered tour inside [`crates/bunyan-scope/src/lib.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-scope/src/lib.rs), read [`CONCEPTS.md`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-scope/docs/CONCEPTS.md), or run the walkthrough:
+
+```bash
+cargo run -p bunyan-scope --example walkthrough
+```

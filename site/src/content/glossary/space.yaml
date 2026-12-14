@@ -1,0 +1,28 @@
+en:
+  title: "Space"
+  short_intuition: "The container that holds people, agents and conversations, and the boundary that conversations never cross."
+  real_life_example: "Your personal Space holds #main, #launch and #garden; your team's Space holds #eng. A Thread started in #eng can never hang under #main, because they live in different Spaces."
+  full_explanation: |
+    `bunyan-scope` roots its tree at **Spaces**, not at one forced root conversation. A Space is the boundary for membership, external access, memory and billing: one person's own work, a team, or an outside agent's area.
+
+    Every Scope belongs to exactly one Space. The gates refuse a parent in another Space (`CrossSpaceParent`), and every walk stays inside it. A Space may name one Channel as its **home Channel**; a Space without one simply has flat roots.
+
+    The crate is generic over the Space id (`ScopeTree<Sp, Sc>`), so a host can use numbers, strings or its own newtypes.
+
+ar:
+  title: "المساحة (Space)"
+  short_intuition: "الوعاء الذي يضمّ الأشخاص والوكلاء والمحادثات، وهو حدّ لا تعبره أي محادثة."
+  real_life_example: "مساحتك الشخصية فيها `#main` و`#launch` و`#garden`، ومساحة فريقك فيها `#eng`. خيط يبدأ في `#eng` لا يمكن أن يتفرّع من `#main` أبدًا، لأنهما في مساحتين مختلفتين."
+  full_explanation: |
+    تبدأ شجرة `bunyan-scope` من **المساحات**، لا من محادثة جذرية واحدة مفروضة على الجميع. المساحة هي حدود العضوية والوصول من الخارج والذاكرة والفوترة: عملك الشخصي، أو فريق، أو منطقة وكيل خارجي.
+
+    كل نطاق (`Scope`) ينتمي إلى مساحة واحدة فقط. ترفض البوّابات أي أب من مساحة أخرى (`CrossSpaceParent`)، وكل جولة صعودًا أو نزولًا تبقى داخلها. يمكن للمساحة أن تسمّي قناة واحدة **قناتها الرئيسية**؛ والمساحة التي ليس لها قناة رئيسية تكون جذورها مسطّحة.
+
+    الحزمة عامّة على نوع معرّف المساحة (`ScopeTree<Sp, Sc>`)، فيستخدم المضيف أرقامًا أو نصوصًا أو أنواعه الخاصة.
+
+related:
+  - ongoing-scope
+  - bounded-scope
+  - home-channel
+modules:
+  - scope

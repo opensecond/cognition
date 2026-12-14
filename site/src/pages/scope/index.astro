@@ -1,0 +1,20 @@
+---
+import { getEntry, render } from 'astro:content';
+import Article from '../../layouts/Article.astro';
+import { withBase } from '../../consts';
+
+const entry = await getEntry('modules', 'scope');
+if (!entry) {
+  throw new Error('Missing content entry: modules/scope');
+}
+const { Content, remarkPluginFrontmatter } = await render(entry);
+---
+
+<Article
+  entry={entry}
+  minutes={remarkPluginFrontmatter.minutesRead ?? 12}
+  lang="en"
+  langToggle={{ en: withBase('/scope/'), ar: withBase('/ar/scope/') }}
+>
+  <Content />
+</Article>

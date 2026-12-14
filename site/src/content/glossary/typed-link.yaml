@@ -1,0 +1,27 @@
+en:
+  title: "Typed Link (depends_on, informs, relates_to)"
+  short_intuition: "A sideways edge between two Scopes that says who waits on whom, whose outcome matters to whom, or who just shares context."
+  real_life_example: "release-notes depends_on Ship v2, and Ship v2 informs #garden. Adding Ship v2 depends_on release-notes is refused: the two would wait on each other forever."
+  full_explanation: |
+    The tree says who is above whom; links cross it. `LinkKind::DependsOn` (`from` waits on `to`), `LinkKind::Informs` (`from`'s outcome matters to `to`) and `LinkKind::RelatesTo` (shared context, wakes nobody).
+
+    `ScopeTree::validate_link` refuses a self link, a missing endpoint, a note over `LINK_NOTE_MAX_CHARS = 500` characters, and a `depends_on` that closes a cycle (a depth-first search from the new target back to the source). `informs` may loop; `relates_to` is symmetric, so its endpoints are stored sorted.
+
+    Hosts read their own stored rows through the `LinkEdge` trait, so nothing is copied.
+
+ar:
+  title: "الرابط النوعي (depends_on، informs، relates_to)"
+  short_intuition: "حافة جانبية بين نطاقين تقول: من ينتظر من، ونتيجة من تهمّ من، أو من يتشارك السياق فقط."
+  real_life_example: "`release-notes` تنتظر Ship v2 (`depends_on`)، وShip v2 تُخبر `#garden` (`informs`). إضافة «Ship v2 تنتظر release-notes» تُرفض: سينتظر كلٌّ منهما الآخر إلى الأبد."
+  full_explanation: |
+    الشجرة تقول من فوق من؛ والروابط تعبرها جانبيًا. `LinkKind::DependsOn` (المصدر ينتظر الهدف)، و`LinkKind::Informs` (نتيجة المصدر تهمّ الهدف)، و`LinkKind::RelatesTo` (سياق مشترك، لا يوقظ أحدًا).
+
+    ترفض `ScopeTree::validate_link` ربط النطاق بنفسه، والطرف غير الموجود، والملاحظة الأطول من `LINK_NOTE_MAX_CHARS = 500` حرف، و`depends_on` الذي يغلق حلقة انتظار (بحث بالعمق من الهدف الجديد رجوعًا إلى المصدر). أمّا `informs` فيمكن أن يدور، و`relates_to` متناظر فيُخزَّن طرفاه مرتّبين.
+
+    يقرأ المضيف صفوفه المخزّنة عبر السمة `LinkEdge` مباشرة، بلا نسخ.
+
+related:
+  - rollup-plan
+  - dual-task-dag
+modules:
+  - scope

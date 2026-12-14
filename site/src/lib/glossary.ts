@@ -44,6 +44,11 @@ export const MODULE_META: Record<
     enPath: withBase('/perceive/'),
     arPath: withBase('/ar/perceive/'),
   },
+  scope: {
+    crateName: 'bunyan-scope',
+    enPath: withBase('/scope/'),
+    arPath: withBase('/ar/scope/'),
+  },
 };
 
 export async function getSortedGlossary(): Promise<GlossaryEntry[]> {
