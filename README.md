@@ -11,7 +11,7 @@ Read the visual explainers and mathematical walkthroughs on the companion site: 
 
 ## Modules
 
-Each crate ships a zero-I/O core by default, with optional `sqlite` and `mcp` Cargo features.
+Each crate ships a zero-I/O core by default; most add optional `sqlite` and `mcp` Cargo features.
 
 | Crate | Status | Focus | Explainer |
 | --- | --- | --- | --- |
@@ -22,6 +22,7 @@ Each crate ships a zero-I/O core by default, with optional `sqlite` and `mcp` Ca
 | [`bunyan-wake`](crates/bunyan-wake) | **Live** | 3-tier salience cascade, Value of Computation gating, leaky integrate-and-fire coalescing, online `NO_REPLY` calibration, and durable leases (+ optional `sqlite` & `mcp` server) | [bunyan.craftnotes.dev/wake/](https://bunyan.craftnotes.dev/wake/) |
 | [`bunyan-focus`](crates/bunyan-focus) | **Live** | Discourse focus stack (Grosz & Sidner), Sticky-CRP 3-way routing + candidate promotion, `ACT-R` activation, dual `Precedence`/`Dominance` DAGs, and 4-tier `MCKP` context packing (+ optional `sqlite` & `mcp` server) | [bunyan.craftnotes.dev/focus/](https://bunyan.craftnotes.dev/focus/) |
 | [`bunyan-perceive`](crates/bunyan-perceive) | **Live** | Sans-I/O bilingual perception: constrained `GBNF` grammar export, verbatim UTF-8 byte-span checks, decision-token logprob calibration, strict Track A mutation gating, and typed 4-way fan-out (+ optional `sqlite` & `mcp` server) | [bunyan.craftnotes.dev/perceive/](https://bunyan.craftnotes.dev/perceive/) |
+| [`bunyan-scope`](crates/bunyan-scope) | **Live** | Space-rooted conversation Scope tree: flat ongoing Channels, bounded Threads and Tasks, Scope Cards (`<= 1,500` chars), typed `depends_on` / `informs` / `relates_to` links, structural read rules, roll-up targets, and budgeted boot context packing (zero-I/O core only) | [bunyan.craftnotes.dev/scope/](https://bunyan.craftnotes.dev/scope/) |
 | `bunyan-provenance` | Planned | Claim lineage, excerpt grounding, and verifiable citation graphs | — |
 
 ## Human Reading Guide
@@ -63,6 +64,9 @@ cargo run -p bunyan-focus --example walkthrough
 
 # Run the bilingual constrained-GBNF, mutation-gating, and decision-token calibration walkthrough for bunyan-perceive
 cargo run -p bunyan-perceive --example walkthrough
+
+# Run the Space-rooted Scope tree, typed links, roll-up, and boot context walkthrough for bunyan-scope
+cargo run -p bunyan-scope --example walkthrough
 
 # Build local API documentation with zero missing-docs warnings
 cargo doc --workspace --all-features --no-deps --open

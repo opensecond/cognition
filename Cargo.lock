@@ -75,6 +75,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "bunyan-scope"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
 name = "bunyan-wake"
 version = "0.1.0"
 dependencies = [

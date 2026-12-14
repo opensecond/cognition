@@ -40,6 +40,7 @@ jobs:
       - run: cargo run -p bunyan-wake --example walkthrough
       - run: cargo run -p bunyan-focus --example walkthrough
       - run: cargo run -p bunyan-perceive --example walkthrough
+      - run: cargo run -p bunyan-scope --example walkthrough
 
   site:
     name: Astro Site Build
