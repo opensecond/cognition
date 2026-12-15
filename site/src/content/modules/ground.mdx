@@ -1,18 +1,18 @@
 ---
-title: "bunyan-ground: Entity, Predicate (EDC) & UTC Temporal Grounding"
-crateName: "bunyan-ground"
-description: "Inside bunyan-ground: Stage 0 ExternalKey fast-path, dual-graph homonym separation, 3-way Bayes risk gating, reversible correlation clustering, EDC canonicalization, and Allen interval grounding."
+title: "opensecond-ground: Entity, Predicate (EDC) & UTC Temporal Grounding"
+crateName: "opensecond-ground"
+description: "Inside opensecond-ground: Stage 0 ExternalKey fast-path, dual-graph homonym separation, 3-way Bayes risk gating, reversible correlation clustering, EDC canonicalization, and Allen interval grounding."
 date: 2026-12-06
 status: "live"
-repoPath: "crates/bunyan-ground"
+repoPath: "crates/opensecond-ground"
 lang: "en"
 ---
 
 import Term from '../../components/Term.astro';
 
-`bunyan-ground` is the grounding pillar in Bunyan, sitting directly upstream of [`bunyan-revision`](../revision/). Before belief revision can spot contradictions or supersede stale claims inside a <Term id="canonical-claim-slot" lang="en">canonical claim slot</Term>, incoming prose and webhooks must first agree on *which entity* they mean, *which canonical property* they address, and *what UTC time window* they span.
+`opensecond-ground` is the grounding pillar in OpenSecond Cognition, sitting directly upstream of [`opensecond-revision`](../revision/). Before belief revision can spot contradictions or supersede stale claims inside a <Term id="canonical-claim-slot" lang="en">canonical claim slot</Term>, incoming prose and webhooks must first agree on *which entity* they mean, *which canonical property* they address, and *what UTC time window* they span.
 
-Everything inside [`crates/bunyan-ground`](https://github.com/aboudzein/bunyan/tree/main/crates/bunyan-ground) compiles as pure zero-I/O Rust (`default = []`), separated behind <Term id="hexagonal-port" lang="en">hexagonal ports</Term> with optional <Term id="cargo-feature-flag" lang="en">Cargo feature flags</Term> enabling bundled SQLite persistence (`sqlite`) and a 6-tool stdio MCP server + agent playbook (`mcp`).
+Everything inside [`crates/opensecond-ground`](https://github.com/opensecond/cognition/tree/main/crates/opensecond-ground) compiles as pure zero-I/O Rust (`default = []`), separated behind <Term id="hexagonal-port" lang="en">hexagonal ports</Term> with optional <Term id="cargo-feature-flag" lang="en">Cargo feature flags</Term> enabling bundled SQLite persistence (`sqlite`) and a 6-tool stdio MCP server + agent playbook (`mcp`).
 
 ---
 
@@ -41,7 +41,7 @@ Suppose an open-source release-ops team tracks six days of automated deploys, PR
 
 - **0% false merges** across `checkout-prod` vs `checkout-demo` and homonymous engineers.
 - **100% split recovery** preserving uncertain middle prose cleanly rather than guessing.
-- **Clean typed `GroundedClaim`s** and `SlotSplitEvent`s ready for downstream `bunyan-revision` ingestion.
+- **Clean typed `GroundedClaim`s** and `SlotSplitEvent`s ready for downstream `opensecond-revision` ingestion.
 
 </div>
 
@@ -49,7 +49,7 @@ Suppose an open-source release-ops team tracks six days of automated deploys, PR
 
 ## 1. Stage 0 ExternalKey Fast-Path: Never Guess What Is Already Keyed
 
-Probabilistic scorers and LLMs should never guess when deterministic identifiers exist. `bunyan-ground` puts [`external_key.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-ground/src/external_key.rs) in front of every statistical check:
+Probabilistic scorers and LLMs should never guess when deterministic identifiers exist. `opensecond-ground` puts [`external_key.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-ground/src/external_key.rs) in front of every statistical check:
 
 - **Exact `(kind, value)` match + compatible `EntityType`:** Emits an immediate deterministic `Must-Link` with zero scorer invocations (`scorer_invoked = false`).
 - **Exclusive key mismatch or `EntityType` clash:** Different values on an `exclusive` key (`deploy_env:production` vs `deploy_env:demo`) or incompatible concrete types (`Person` vs `Service`) immediately inject permanent <Term id="must-link-cannot-link" lang="en">`Cannot-Link` walls</Term>.
@@ -72,7 +72,7 @@ flowchart TD
 
 ## 2. Dual Graphs: Separating Context Evidence From Mutable Clusters
 
-Building on **Bhattacharya & Getoor (2007)** <Term id="collective-entity-resolution" lang="en">collective entity resolution</Term>, `bunyan-ground` never mixes social/technical relationships with surface-string clusters inside one graph:
+Building on **Bhattacharya & Getoor (2007)** <Term id="collective-entity-resolution" lang="en">collective entity resolution</Term>, `opensecond-ground` never mixes social/technical relationships with surface-string clusters inside one graph:
 
 1. **`ContextGraph`** tracks typed relational neighbors (`owns -> repo:checkout-api`, `runs_in -> cluster:eu-1`). It evaluates candidate pairs via neighborhood Jaccard and natural-log <Term id="adamic-adar" lang="en">Adamic-Adar similarity</Term> (**Adamic & Adar, 2003**), down-weighting crowded public channels:
 
@@ -106,7 +106,7 @@ Using `GraphConfig::default()` (`alpha_text = 0.55`, `disjoint_neighbor_penalty 
 4. **Hub downweighting (`#general`, `deg = 20` vs `repo:checkout-api`, `deg = 2`):**
    - Rare repo contributes `1 / ln(2) = 1.4427`; 20-member channel contributes `1 / ln(20) = 0.3338` (over **4x** weaker).
 
-*(Every figure above is verified in [`examples/walkthrough.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-ground/examples/walkthrough.rs) and [`tests/invariants.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-ground/tests/invariants.rs).)*
+*(Every figure above is verified in [`examples/walkthrough.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-ground/examples/walkthrough.rs) and [`tests/invariants.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-ground/tests/invariants.rs).)*
 
 </details>
 
@@ -118,7 +118,7 @@ Two mentions both labeled `"Alex"` interact only in `#general` (`deg = 50`, no s
 <details>
 <summary>Reveal solution</summary>
 
-**No — it safely `Defer`s.** Here `AA = 1 / ln(50) = 0.2556`, `norm_aa = 1 - exp(-0.2556) = 0.2256`, `graph_sim = 0.5 * (0.25 + 0.2256) = 0.2378`, so `blended = 0.55 * 0.92 + 0.45 * 0.2378 = 0.6130`. Because `0.333 < 0.6130 < 0.90`, `bunyan-ground` holds it in `Defer` rather than letting a noisy chat room cause a false merge.
+**No — it safely `Defer`s.** Here `AA = 1 / ln(50) = 0.2556`, `norm_aa = 1 - exp(-0.2556) = 0.2256`, `graph_sim = 0.5 * (0.25 + 0.2256) = 0.2378`, so `blended = 0.55 * 0.92 + 0.45 * 0.2378 = 0.6130`. Because `0.333 < 0.6130 < 0.90`, `opensecond-ground` holds it in `Defer` rather than letting a noisy chat room cause a false merge.
 
 </details>
 
@@ -170,7 +170,7 @@ Suppose an automated pipeline configures `C_FM = 12.0`, `C_FS = 4.0`, and `C_D =
 
 ## 4. Reversible Correlation Clustering (`Must-Link`, `Cannot-Link`, & Splits)
 
-Instead of collapsing surface mentions into one irreversible summary string, `bunyan-ground` models clusters as <Term id="correlation-clustering" lang="en">Correlation Clustering</Term> (**Bansal, Blum & Chawla, 2004**; **Gruenheid, Dong & Srivastava, 2014**) minimizing signed disagreement cost under hard <Term id="must-link-cannot-link" lang="en">`Must-Link` and `Cannot-Link` constraints</Term> (**Wagstaff et al., 2001**):
+Instead of collapsing surface mentions into one irreversible summary string, `opensecond-ground` models clusters as <Term id="correlation-clustering" lang="en">Correlation Clustering</Term> (**Bansal, Blum & Chawla, 2004**; **Gruenheid, Dong & Srivastava, 2014**) minimizing signed disagreement cost under hard <Term id="must-link-cannot-link" lang="en">`Must-Link` and `Cannot-Link` constraints</Term> (**Wagstaff et al., 2001**):
 
 $$
 \operatorname{Cost}(C) = \sum_{w_{uv} > 0,\, C(u) \neq C(v)} w_{uv} + \sum_{w_{uv} < 0,\, C(u) = C(v)} |w_{uv}|
@@ -209,7 +209,7 @@ $$
 | --- | --- | --- |
 | `default = []` | Pure zero-I/O core (`Stage 0`, dual graphs, 3-way gate, clustering, `EDC`, UTC/Allen, `InMemoryGroundStore`) | `serde`, `thiserror` only |
 | `sqlite` | `SqliteGroundStore` (`WAL`, foreign keys, `schema_migrations`, `(scope, ...)` tenant isolation) | `rusqlite` (`bundled`), `serde_json` |
-| `mcp` | `sqlite` + `bunyan-ground-mcp` stdio JSON-RPC 2.0 server (`6` tools) + [`plugin/`](https://github.com/aboudzein/bunyan/tree/main/crates/bunyan-ground/plugin) | Same as `sqlite` |
+| `mcp` | `sqlite` + `opensecond-ground-mcp` stdio JSON-RPC 2.0 server (`6` tools) + [`plugin/`](https://github.com/opensecond/cognition/tree/main/crates/opensecond-ground/plugin) | Same as `sqlite` |
 
 Exposed MCP tools: `ground_ingest`, `ground_split`, `ground_merge`, `ground_feedback`, `ground_lookup`, `ground_inspect`.
 
@@ -224,14 +224,14 @@ Exposed MCP tools: `ground_ingest`, `ground_split`, `ground_merge`, `ground_feed
 
 | Step | File | Role |
 | --- | --- | --- |
-| 1 | [`src/mention.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-ground/src/mention.rs) | `ScopeId`, `EntityId`, `MentionId`, `ExternalKey`, `Mention`, `RawClaim`, `Polarity`, `Cardinality`, UTC `Timestamp` |
-| 2 | [`src/ports.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-ground/src/ports.rs) | `MentionExtractor`, `PairScorer`, `PredicateMatcher` + zero-I/O baseline ports |
-| 3 | [`src/external_key.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-ground/src/external_key.rs) | Stage 0 `ExternalKey` & `EntityType` fast-path + automatic late conflict splitting |
-| 4 | [`src/graph.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-ground/src/graph.rs) | Dual `ContextGraph` (blocking, Jaccard, `Adamic-Adar`) & `AliasGraph` |
-| 5 | [`src/gate.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-ground/src/gate.rs) | Closed-form 3-way Bayes gate, `DecisionReceipt`, & online `ECE` calibration |
-| 6 | [`src/cluster.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-ground/src/cluster.rs) | Reversible correlation clustering (`Cost(C)`, `plan_merge`, `plan_split_*`) |
-| 7 | [`src/predicate.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-ground/src/predicate.rs) | 3-stage `EDC` alignment, cardinality lock, & polarity gate |
-| 8 | [`src/temporal.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-ground/src/temporal.rs) | Deterministic UTC anchoring & all 13 Allen interval relations |
-| 9 | [`src/handshake.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-ground/src/handshake.rs) | Typed downstream handshake (`GroundedClaim`, `SlotMergeEvent`, `SlotSplitEvent`) |
-| 10 | [`src/store.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-ground/src/store.rs) & [`src/engine.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-ground/src/engine.rs) | `GroundStore`, `InMemoryGroundStore`, & `GroundEngine` façade |
-| — | [`tests/benchmark.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-ground/tests/benchmark.rs) | 32 adversarial multi-day scenarios (`0%` hard false merges, `100%` split recovery) |
+| 1 | [`src/mention.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-ground/src/mention.rs) | `ScopeId`, `EntityId`, `MentionId`, `ExternalKey`, `Mention`, `RawClaim`, `Polarity`, `Cardinality`, UTC `Timestamp` |
+| 2 | [`src/ports.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-ground/src/ports.rs) | `MentionExtractor`, `PairScorer`, `PredicateMatcher` + zero-I/O baseline ports |
+| 3 | [`src/external_key.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-ground/src/external_key.rs) | Stage 0 `ExternalKey` & `EntityType` fast-path + automatic late conflict splitting |
+| 4 | [`src/graph.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-ground/src/graph.rs) | Dual `ContextGraph` (blocking, Jaccard, `Adamic-Adar`) & `AliasGraph` |
+| 5 | [`src/gate.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-ground/src/gate.rs) | Closed-form 3-way Bayes gate, `DecisionReceipt`, & online `ECE` calibration |
+| 6 | [`src/cluster.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-ground/src/cluster.rs) | Reversible correlation clustering (`Cost(C)`, `plan_merge`, `plan_split_*`) |
+| 7 | [`src/predicate.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-ground/src/predicate.rs) | 3-stage `EDC` alignment, cardinality lock, & polarity gate |
+| 8 | [`src/temporal.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-ground/src/temporal.rs) | Deterministic UTC anchoring & all 13 Allen interval relations |
+| 9 | [`src/handshake.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-ground/src/handshake.rs) | Typed downstream handshake (`GroundedClaim`, `SlotMergeEvent`, `SlotSplitEvent`) |
+| 10 | [`src/store.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-ground/src/store.rs) & [`src/engine.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-ground/src/engine.rs) | `GroundStore`, `InMemoryGroundStore`, & `GroundEngine` façade |
+| — | [`tests/benchmark.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-ground/tests/benchmark.rs) | 32 adversarial multi-day scenarios (`0%` hard false merges, `100%` split recovery) |

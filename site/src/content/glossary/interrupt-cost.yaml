@@ -3,7 +3,7 @@ en:
   short_intuition: "The dynamic price of waking an agent—rising with large prompt rooms, quiet hours, and quadratic hourly wake storms."
   real_life_example: "During a wake storm (`wakes_this_hour` climbing toward `cap = 6`), quadratic congestion `(n / cap)^2` automatically raises the bar so the 5th wake needs far stronger urgency than the 1st."
   full_explanation: |
-    A fixed threshold ignores how expensive an interruption actually is right now. `bunyan-wake` computes `WakeCost` dynamically from live runtime state:
+    A fixed threshold ignores how expensive an interruption actually is right now. `opensecond-wake` computes `WakeCost` dynamically from live runtime state:
 
     `WakeCost = c_base + w_bloat * (room_tokens / 100_000) + w_cong * (wakes_this_hour / cap)^2 + c_quiet - c_warm`
 
@@ -14,7 +14,7 @@ ar:
   short_intuition: "الثمن الفعلي لإيقاظ الوكيل في هذه اللحظة—وهو يرتفع مع تضخّم حجم السياق، وساعات الهدوء الليلي، وتكرار الاستيقاظ خلال الساعة."
   real_life_example: "إذا استيقظ الوكيل عدة مرات في ساعة واحدة واقترب من الحد `cap = 6`، يرفع حدّ الازدحام التربيعي `(n / cap)^2` العتبة بسرعة فلا يستيقظ للمرة الخامسة إلّا لأمر مهم جدًا."
   full_explanation: |
-    العتبة الثابتة تتجاهل واقع التشغيل اللحظي. لذلك يحسب `bunyan-wake` تكلفة الإيقاظ `WakeCost` ديناميكيًا من أربعة عوامل في حالة الغرفة:
+    العتبة الثابتة تتجاهل واقع التشغيل اللحظي. لذلك يحسب `opensecond-wake` تكلفة الإيقاظ `WakeCost` ديناميكيًا من أربعة عوامل في حالة الغرفة:
 
     `WakeCost = c_base + w_bloat * (room_tokens / 100_000) + w_cong * (wakes_this_hour / cap)^2 + c_quiet - c_warm`
 

@@ -7,7 +7,7 @@ en:
 
     Because those two axes are orthogonal, you never have to choose between rewriting history and losing accountability. You can ask what truly happened last Monday in light of everything learned by Friday (`as_of_valid_time`), AND you can replay what the system mistakenly believed on Tuesday morning before Thursday's correction arrived (`as_of_bitemporal`).
 
-    In `bunyan-revision`, every `Claim` preserves both its original asserted endpoint (`asserted_valid_until`) and its revised endpoint (`valid_until`), enabling exact Snodgrass two-rectangle replay without duplicating rows on every edit.
+    In `opensecond-revision`, every `Claim` preserves both its original asserted endpoint (`asserted_valid_until`) and its revised endpoint (`valid_until`), enabling exact Snodgrass two-rectangle replay without duplicating rows on every edit.
 
 ar:
   title: "النموذج ثنائي الزمن (Bi-Temporal Model)"
@@ -18,7 +18,7 @@ ar:
 
     بفضل هذا الفصل، تستطيع الإجابة عن سؤالين مختلفين بدقة: ما الذي حدث فعلًا يوم الاثنين في ضوء كل ما نعرفه الآن (`as_of_valid_time`)؟ وما الذي كان النظام يظنه يوم الثلاثاء صباحًا قبل وصول تصحيح الخميس (`as_of_bitemporal`)؟
 
-    تحفظ بنية `Claim` (الادعاء) في `bunyan-revision` الحدّين معًا: نهاية الصلاحية الأصلية `asserted_valid_until` والنهاية المعدّلة `valid_until`، لإعادة تمثيل أي لحظة زمنية من غير تكرار الصفوف عند كل تعديل.
+    تحفظ بنية `Claim` (الادعاء) في `opensecond-revision` الحدّين معًا: نهاية الصلاحية الأصلية `asserted_valid_until` والنهاية المعدّلة `valid_until`، لإعادة تمثيل أي لحظة زمنية من غير تكرار الصفوف عند كل تعديل.
 
 related:
   - valid-time

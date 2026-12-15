@@ -5,7 +5,7 @@ en:
   full_explanation: |
     Confidence scores alone are easy to game: an overconfident guess (`conf = 0.95`) should never beat a direct measurement or signed policy. Epistemic entrenchment (Gärdenfors & Makinson, 1988) introduces an explicit comparative ranking over beliefs based on how deeply anchored they are.
 
-    `bunyan-revision` turns that ordering into five named discrete `Authority` levels: `Inferred (10) < Reported (20) < Observed (30) < Authoritative (40) < Axiomatic (50)`. When a newcomer clashes with an incumbent in a functional slot, authority rank decides before timestamps or confidence numbers do.
+    `opensecond-revision` turns that ordering into five named discrete `Authority` levels: `Inferred (10) < Reported (20) < Observed (30) < Authoritative (40) < Axiomatic (50)`. When a newcomer clashes with an incumbent in a functional slot, authority rank decides before timestamps or confidence numbers do.
 
     If the newcomer has lower authority, it is recorded in audit history and immediately marked `RejectedByEntrenchment` (status `Superseded` by the incumbent), protecting active state and downstream work from noisy churn.
 
@@ -16,7 +16,7 @@ ar:
   full_explanation: |
     نسب الثقة العددية وحدها يسهل خداعها؛ فقد يعطي نموذج لغوي تخمينًا واثقًا بنسبة `0.95` وهو في الواقع مجرد استنتاج غير مؤكد. يعالج مبدأ **Epistemic Entrenchment** (ترتيب الموثوقية، غاردنفورس وماكينسون 1988) هذه الثغرة بترتيب المعتقدات حسب قوّة سندها.
 
-    يحوّل `bunyan-revision` هذا الترتيب إلى خمس رتب واضحة في `Authority` (سلطة المصدر): `Inferred (10)` (مستنتج/تخمين) < `Reported (20)` (منقول من طرف آخر) < `Observed (30)` (مرصود من قياس أو اختبار) < `Authoritative (40)` (مصدر رسمي معتمد) < `Axiomatic (50)` (قاعدة ثابتة). وعند التعارض في خانة واحدة، تُحسم الأولوية بالرتبة قبل النظر في التوقيت أو نسبة الثقة.
+    يحوّل `opensecond-revision` هذا الترتيب إلى خمس رتب واضحة في `Authority` (سلطة المصدر): `Inferred (10)` (مستنتج/تخمين) < `Reported (20)` (منقول من طرف آخر) < `Observed (30)` (مرصود من قياس أو اختبار) < `Authoritative (40)` (مصدر رسمي معتمد) < `Axiomatic (50)` (قاعدة ثابتة). وعند التعارض في خانة واحدة، تُحسم الأولوية بالرتبة قبل النظر في التوقيت أو نسبة الثقة.
 
     فإذا كان الوافد أضعف رتبة، يُحفظ في الأرشيف للمراجعة ويُرفض فورًا عبر `RejectedByEntrenchment` (مرفوض لضعف المصدر) من غير أن يفسد الحالة النشطة.
 

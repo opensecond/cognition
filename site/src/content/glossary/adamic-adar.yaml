@@ -7,7 +7,7 @@ en:
 
     `AA(A, B) = sum_{z in A intersect B} 1 / ln(max(deg(z), 2))`.
 
-    `bunyan-ground` pairs natural-log `Adamic-Adar` (monotonically normalized via `1 - exp(-AA)`) with neighborhood Jaccard inside `ContextGraph` so crowded hubs cannot trick identical names into false merges.
+    `opensecond-ground` pairs natural-log `Adamic-Adar` (monotonically normalized via `1 - exp(-AA)`) with neighborhood Jaccard inside `ContextGraph` so crowded hubs cannot trick identical names into false merges.
 
 ar:
   title: "معامل التشابه لأداميك-أدار (Adamic-Adar)"
@@ -18,7 +18,7 @@ ar:
 
     `AA(A, B) = sum 1 / ln(deg(z))` (مقلوب اللوغاريتم الطبيعي لعدد روابط الجار).
 
-    في `bunyan-ground`، يُطبع هذا الرقم في المدى `[0, 1)` عبر `1 - exp(-AA)` ويُجمع مع نسبة **Jaccard** (نسبة الجيران المشتركين من الكل) لمنع القنوات المزدحمة من التسبب في دمج أسماء متشابهة بالخطأ.
+    في `opensecond-ground`، يُطبع هذا الرقم في المدى `[0, 1)` عبر `1 - exp(-AA)` ويُجمع مع نسبة **Jaccard** (نسبة الجيران المشتركين من الكل) لمنع القنوات المزدحمة من التسبب في دمج أسماء متشابهة بالخطأ.
 
 related:
   - collective-entity-resolution

@@ -1,14 +1,14 @@
 ---
-title: "bunyan-mnemonic: Human Concept Memory & FSRS-5"
-crateName: "bunyan-mnemonic"
-description: "Inside bunyan-mnemonic: FSRS-5 DSR spaced-repetition math, Zettelkasten prerequisite graphs, elaborative interrogation ports, feature-gated SQLite & MCP layers, and where cognitive models stop holding."
+title: "opensecond-mnemonic: Human Concept Memory & FSRS-5"
+crateName: "opensecond-mnemonic"
+description: "Inside opensecond-mnemonic: FSRS-5 DSR spaced-repetition math, Zettelkasten prerequisite graphs, elaborative interrogation ports, feature-gated SQLite & MCP layers, and where cognitive models stop holding."
 date: 2026-12-05
 updated: 2026-12-05
 status: "live"
-repoPath: "crates/bunyan-mnemonic"
+repoPath: "crates/opensecond-mnemonic"
 ---
 
-`bunyan-mnemonic` is the first pillar in Bunyan. Its default build compiles **seven pure, zero-I/O modules** of readable, zero-framework Rust—written top to bottom so you can derive every formula yourself—while optional Cargo features inside the same crate add bundled SQLite persistence (`sqlite`) and an MCP stdio server + agent skill (`mcp`).
+`opensecond-mnemonic` is the first pillar in OpenSecond Cognition. Its default build compiles **seven pure, zero-I/O modules** of readable, zero-framework Rust—written top to bottom so you can derive every formula yourself—while optional Cargo features inside the same crate add bundled SQLite persistence (`sqlite`) and an MCP stdio server + agent skill (`mcp`).
 
 Two design constraints shaped every line:
 
@@ -79,7 +79,7 @@ Classical SuperMemo SM-2 mixes ease multipliers with intervals in ways that trap
 - **Stability ($S > 0$, days):** the exact time interval required for recall probability to decay from `100%` to `90%`.
 - **Retrievability ($R \in [0, 1]$):** instantaneous probability of recall after $t$ elapsed days. Notice $R$ is never stored—it is recomputed continuously whenever you evaluate the queue.
 
-This crate implements **FSRS-5** (`19` parameters $w_0 \dots w_{18}$, canonical weights from Open Spaced Repetition `fsrs-rs` v1.4.2). Every worked number below is cross-checked directly against [`src/fsrs.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-mnemonic/src/fsrs.rs) in our unit test suite.
+This crate implements **FSRS-5** (`19` parameters $w_0 \dots w_{18}$, canonical weights from Open Spaced Repetition `fsrs-rs` v1.4.2). Every worked number below is cross-checked directly against [`src/fsrs.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-mnemonic/src/fsrs.rs) in our unit test suite.
 
 ### 1. Power Forgetting Curve $R(t, S)$ & $\text{FACTOR} = \frac{19}{81}$
 
@@ -390,15 +390,15 @@ Imagine a concept is already quite hard at $D = 9.0$ and suffers one more lapse 
 
 ## Zettelkasten Graph & Queue Ranking
 
-In [`src/graph.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-mnemonic/src/graph.rs), `ConceptLink` connects concepts with five directed relations: `Requires`, `Solves`, `ContrastsWith`, `PartOf`, and `Extends`.
+In [`src/graph.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-mnemonic/src/graph.rs), `ConceptLink` connects concepts with five directed relations: `Requires`, `Solves`, `ContrastsWith`, `PartOf`, and `Extends`.
 
-Before ranking concepts in [`src/queue.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-mnemonic/src/queue.rs), `ConceptGraph` runs a cycle-safe breadth-first walk over `Requires` edges to compute `prerequisite_readiness`:
+Before ranking concepts in [`src/queue.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-mnemonic/src/queue.rs), `ConceptGraph` runs a cycle-safe breadth-first walk over `Requires` edges to compute `prerequisite_readiness`:
 
 1. Live concepts are classified into `New` ($R = \text{None}$), `Due` ($R \le 0.90$), `Fading` ($0.90 < R < 0.95$), or `Solid` ($R \ge 0.95$).
 2. Among `Due` concepts, lower $R$ scores higher—surfacing memories closest to the cliff before they lapse.
 3. If any transitive prerequisite sits below `prerequisite_readiness_floor` (`0.75` by default), the dependent concept takes a `-35.0` priority penalty so the missing foundation rises ahead of it.
 
-Rather than asking rote definitions, [`src/prompt.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-mnemonic/src/prompt.rs) models four elaborative interrogation angles (`WhyItWorks`, `ContrastWithNeighbor`, `WhereItBreaks`, `ApplyToScenario`) grounded in the 1-hop Zettelkasten neighborhood.
+Rather than asking rote definitions, [`src/prompt.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-mnemonic/src/prompt.rs) models four elaborative interrogation angles (`WhyItWorks`, `ContrastWithNeighbor`, `WhereItBreaks`, `ApplyToScenario`) grounded in the 1-hop Zettelkasten neighborhood.
 
 ---
 
@@ -406,7 +406,7 @@ Rather than asking rote definitions, [`src/prompt.rs`](https://github.com/aboudz
 
 The crate ships with a runnable simulation of four linked distributed-systems concepts over 30 days (`examples/walkthrough.rs`):
 
-```rust title="crates/bunyan-mnemonic/examples/walkthrough.rs" {12-17}
+```rust title="crates/opensecond-mnemonic/examples/walkthrough.rs" {12-17}
 let mut engine = MnemonicEngine::with_defaults(InMemoryStore::new());
 seed_curriculum(&mut engine, &scope, day0)?;
 
@@ -426,7 +426,7 @@ let outcome = engine.record_review(
 )?;
 ```
 
-Running `cargo run -p bunyan-mnemonic --example walkthrough` produces this trajectory:
+Running `cargo run -p opensecond-mnemonic --example walkthrough` produces this trajectory:
 
 ```text
 Day 00 initial queue order (foundations rank before dependents):
@@ -466,13 +466,13 @@ Notice Day 16 on `idempotent-consumer`: forgetting at `R = 84.4%` drops stabilit
 
 ## One-Crate Feature-Flag Architecture
 
-Rather than fracturing `crates/` into separate micro-crates for storage backends and agent transports, Bunyan keeps **strictly one crate folder per scientific pillar** (`crates/bunyan-mnemonic/`) and gates all I/O behind additive Cargo features:
+Rather than fracturing `crates/` into separate micro-crates for storage backends and agent transports, OpenSecond Cognition keeps **strictly one crate folder per scientific pillar** (`crates/opensecond-mnemonic/`) and gates all I/O behind additive Cargo features:
 
 ```mermaid
 flowchart LR
   CORE["default = [] — Pure Zero-I/O Core (FSRS-5, Graph, Queue, InMemoryStore)"]
   SQLITE["--features sqlite — SqliteStore (bundled SQLite, WAL, migrations, composite scope FK)"]
-  MCP["--features mcp — bunyan-mnemonic-mcp stdio JSON-RPC 2.0 server (6 tools)"]
+  MCP["--features mcp — opensecond-mnemonic-mcp stdio JSON-RPC 2.0 server (6 tools)"]
   SKILL["plugin/SKILL.md — Claude Code & Codex elaborative tutor workflow"]
 
   CORE --> SQLITE
@@ -481,8 +481,8 @@ flowchart LR
 ```
 
 - **`default = []` (100% pure core):** Compiles only `serde` and `thiserror`—zero databases, zero C toolchains, zero network stacks.
-- **`sqlite` (`dep:rusqlite` with `bundled`, `dep:serde_json`):** Adds [`SqliteStore`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-mnemonic/src/sqlite.rs) with bundled SQLite (no system `libsqlite3` dependency), WAL mode, versioned `schema_migrations`, safe `ON CONFLICT ... DO UPDATE` upserts that preserve child rows, and composite `(scope, id)` foreign keys. Behavioral parity with `InMemoryStore` is verified continuously by [`tests/store_conformance.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-mnemonic/tests/store_conformance.rs).
-- **`mcp` (`sqlite`):** Compiles [`src/mcp.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-mnemonic/src/mcp.rs) and the `bunyan-mnemonic-mcp` binary (`src/bin/bunyan-mnemonic-mcp.rs`), speaking newline-delimited JSON-RPC 2.0 over stdin/stdout with six tools (`mnemonic_save_concept`, `mnemonic_link_concepts`, `mnemonic_due`, `mnemonic_record_review`, `mnemonic_search`, `mnemonic_neighborhood`), paired with [`plugin/SKILL.md`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-mnemonic/plugin/SKILL.md) for Claude Code and Codex.
+- **`sqlite` (`dep:rusqlite` with `bundled`, `dep:serde_json`):** Adds [`SqliteStore`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-mnemonic/src/sqlite.rs) with bundled SQLite (no system `libsqlite3` dependency), WAL mode, versioned `schema_migrations`, safe `ON CONFLICT ... DO UPDATE` upserts that preserve child rows, and composite `(scope, id)` foreign keys. Behavioral parity with `InMemoryStore` is verified continuously by [`tests/store_conformance.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-mnemonic/tests/store_conformance.rs).
+- **`mcp` (`sqlite`):** Compiles [`src/mcp.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-mnemonic/src/mcp.rs) and the `opensecond-mnemonic-mcp` binary (`src/bin/opensecond-mnemonic-mcp.rs`), speaking newline-delimited JSON-RPC 2.0 over stdin/stdout with six tools (`mnemonic_save_concept`, `mnemonic_link_concepts`, `mnemonic_due`, `mnemonic_record_review`, `mnemonic_search`, `mnemonic_neighborhood`), paired with [`plugin/SKILL.md`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-mnemonic/plugin/SKILL.md) for Claude Code and Codex.
 
 <details>
 <summary>Cargo, Claude Code &amp; Codex setup commands</summary>
@@ -490,30 +490,30 @@ flowchart LR
 Install the MCP server binary from the workspace root (bundled SQLite requires no external DB package):
 
 ```bash
-cargo install --path crates/bunyan-mnemonic --features mcp
+cargo install --path crates/opensecond-mnemonic --features mcp
 ```
 
 **Claude Code:**
 
 ```bash
-claude mcp add --scope user bunyan-mnemonic -- \
-  bunyan-mnemonic-mcp --db ~/.bunyan/mnemonic.db --scope default
+claude mcp add --scope user opensecond-mnemonic -- \
+  opensecond-mnemonic-mcp --db ~/.opensecond-cognition/mnemonic.db --scope default
 
-mkdir -p ~/.claude/skills/bunyan-mnemonic
-cp crates/bunyan-mnemonic/plugin/SKILL.md ~/.claude/skills/bunyan-mnemonic/SKILL.md
+mkdir -p ~/.claude/skills/opensecond-mnemonic
+cp crates/opensecond-mnemonic/plugin/SKILL.md ~/.claude/skills/opensecond-mnemonic/SKILL.md
 ```
 
 **Codex (`~/.codex/config.toml`):**
 
 ```toml
-[mcp_servers.bunyan_mnemonic]
-command = "bunyan-mnemonic-mcp"
-args = ["--db", "/home/<user>/.bunyan/mnemonic.db", "--scope", "default"]
+[mcp_servers.opensecond_mnemonic]
+command = "opensecond-mnemonic-mcp"
+args = ["--db", "/home/<user>/.opensecond-cognition/mnemonic.db", "--scope", "default"]
 ```
 
 ```bash
-mkdir -p ~/.codex/skills/bunyan-mnemonic
-cp crates/bunyan-mnemonic/plugin/SKILL.md ~/.codex/skills/bunyan-mnemonic/SKILL.md
+mkdir -p ~/.codex/skills/opensecond-mnemonic
+cp crates/opensecond-mnemonic/plugin/SKILL.md ~/.codex/skills/opensecond-mnemonic/SKILL.md
 ```
 
 </details>
@@ -533,7 +533,7 @@ Every research crate should separate empirical evidence from design compromises:
   - `DeterministicPromptEngine` is a zero-I/O baseline illustrating the `RecallEvaluator` contract; real semantic grading belongs in an external model adapter or human/agent tutor session via `SKILL.md`.
 - **Where the model breaks:**
   1. **Blob concepts:** Packing three chapters into one `Concept` breaks FSRS because partial forgetting makes grades ambiguous.
-  2. **Implicit cross-reactivation:** Reviewing *Transactional Outbox* partially exercises *Dual-Write Problem* in human memory, yet `bunyan-mnemonic` intentionally leaves cross-node stability untouched until empirically calibrated.
+  2. **Implicit cross-reactivation:** Reviewing *Transactional Outbox* partially exercises *Dual-Write Problem* in human memory, yet `opensecond-mnemonic` intentionally leaves cross-node stability untouched until empirically calibrated.
   3. **Population weights vs. your brain:** Default weights describe a population median; long-term users diverge and should fit custom `Parameters.weights` from `ReviewRecord` history.
 
 ---
@@ -544,16 +544,16 @@ Start at file 1 and walk straight down to file 9:
 
 | Order | Module | What to read for |
 | --- | --- | --- |
-| 1 | [`src/concept.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-mnemonic/src/concept.rs) | `Concept`, `ScopeId`, `ConceptLink`, `SourceRef`, minimal `Timestamp` |
-| 2 | [`src/fsrs.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-mnemonic/src/fsrs.rs) | Pure FSRS-5 DSR functions, inline derivations, canonical default weights |
-| 3 | [`src/graph.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-mnemonic/src/graph.rs) | Cycle-safe BFS prerequisites, cycle check, local Zettelkasten neighborhoods |
-| 4 | [`src/queue.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-mnemonic/src/queue.rs) | Live `R(t, S)`, health bands, prerequisite-aware priority scoring |
-| 5 | [`src/prompt.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-mnemonic/src/prompt.rs) | `ConceptDistiller`, `RecallEvaluator`, `DeterministicPromptEngine` |
-| 6 | [`src/store.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-mnemonic/src/store.rs) | `MnemonicStore` hexagonal port and `InMemoryStore` |
-| 7 | [`src/engine.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-mnemonic/src/engine.rs) | `MnemonicEngine<S>` orchestration façade |
-| 8 | [`src/sqlite.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-mnemonic/src/sqlite.rs) | Feature `sqlite`: bundled `SqliteStore`, WAL, migrations, composite `(scope, id)` FKs |
-| 9 | [`src/mcp.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-mnemonic/src/mcp.rs) & [`src/bin/bunyan-mnemonic-mcp.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-mnemonic/src/bin/bunyan-mnemonic-mcp.rs) | Feature `mcp`: JSON-RPC 2.0 stdio server exposing 6 tools |
-| — | [`plugin/SKILL.md`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-mnemonic/plugin/SKILL.md) & [`plugin/README.md`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-mnemonic/plugin/README.md) | Claude Code / Codex elaborative recall workflow & install steps |
-| — | [`docs/CONCEPTS.md`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-mnemonic/docs/CONCEPTS.md) | Full bibliography & glossary |
-| — | [`docs/ADR-0001`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-mnemonic/docs/ADR-0001-mnemonic-architecture.md) | Architectural decision record & trade-offs |
-| — | [`tests/invariants.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-mnemonic/tests/invariants.rs) & [`tests/store_conformance.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-mnemonic/tests/store_conformance.rs) | FSRS-5 mathematical invariants & cross-backend storage parity tests |
+| 1 | [`src/concept.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-mnemonic/src/concept.rs) | `Concept`, `ScopeId`, `ConceptLink`, `SourceRef`, minimal `Timestamp` |
+| 2 | [`src/fsrs.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-mnemonic/src/fsrs.rs) | Pure FSRS-5 DSR functions, inline derivations, canonical default weights |
+| 3 | [`src/graph.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-mnemonic/src/graph.rs) | Cycle-safe BFS prerequisites, cycle check, local Zettelkasten neighborhoods |
+| 4 | [`src/queue.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-mnemonic/src/queue.rs) | Live `R(t, S)`, health bands, prerequisite-aware priority scoring |
+| 5 | [`src/prompt.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-mnemonic/src/prompt.rs) | `ConceptDistiller`, `RecallEvaluator`, `DeterministicPromptEngine` |
+| 6 | [`src/store.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-mnemonic/src/store.rs) | `MnemonicStore` hexagonal port and `InMemoryStore` |
+| 7 | [`src/engine.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-mnemonic/src/engine.rs) | `MnemonicEngine<S>` orchestration façade |
+| 8 | [`src/sqlite.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-mnemonic/src/sqlite.rs) | Feature `sqlite`: bundled `SqliteStore`, WAL, migrations, composite `(scope, id)` FKs |
+| 9 | [`src/mcp.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-mnemonic/src/mcp.rs) & [`src/bin/opensecond-mnemonic-mcp.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-mnemonic/src/bin/opensecond-mnemonic-mcp.rs) | Feature `mcp`: JSON-RPC 2.0 stdio server exposing 6 tools |
+| — | [`plugin/SKILL.md`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-mnemonic/plugin/SKILL.md) & [`plugin/README.md`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-mnemonic/plugin/README.md) | Claude Code / Codex elaborative recall workflow & install steps |
+| — | [`docs/CONCEPTS.md`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-mnemonic/docs/CONCEPTS.md) | Full bibliography & glossary |
+| — | [`docs/ADR-0001`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-mnemonic/docs/ADR-0001-mnemonic-architecture.md) | Architectural decision record & trade-offs |
+| — | [`tests/invariants.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-mnemonic/tests/invariants.rs) & [`tests/store_conformance.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-mnemonic/tests/store_conformance.rs) | FSRS-5 mathematical invariants & cross-backend storage parity tests |

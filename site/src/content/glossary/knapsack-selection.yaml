@@ -7,7 +7,7 @@ en:
 
     Pure density-greedy sorting by `rho(x) = V(x) / tokens(x)` runs fast in `O(n log n)` time, but suffers a well-known pathology: one tiny high-density item can consume just enough space to lock out a large high-value item (`TaskState` or `Decision`), yielding arbitrarily poor total utility.
 
-    Following Martello & Toth (1990), `bunyan-compact` runs **Modified Density-Greedy**: it computes the greedy packing `S_greedy`, checks the single highest-value feasible item `{x_best}`, and returns whichever scores higher—guaranteeing `V >= 0.5 * OPT` in `O(n log n)` time with zero dynamic-programming blowup.
+    Following Martello & Toth (1990), `opensecond-compact` runs **Modified Density-Greedy**: it computes the greedy packing `S_greedy`, checks the single highest-value feasible item `{x_best}`, and returns whichever scores higher—guaranteeing `V >= 0.5 * OPT` in `O(n log n)` time with zero dynamic-programming blowup.
 
 ar:
   title: "خوارزمية الحقيبة المعدّلة (Modified Greedy 0/1 Knapsack)"
@@ -18,7 +18,7 @@ ar:
 
     الطريقة السريعة المعتادة ترتّب العناصر حسب الكثافة `rho(x) = V(x) / tokens(x)` (الفائدة مقسومة على عدد الوحدات)، لكنّها قد تقع في فخ معروف: يدخل عنصر صغير بكثافة عالية فيحجز وحدتين ويجعل المساحة المتبقية 88 فقط، فتمنع دخول عنصر ضخم شديد الأهمية حجمه 90.
 
-    لحل ذلك دون بطء البرمجة الديناميكية (`DP`)، يستخدم `bunyan-compact` طريقة **Modified Density-Greedy** (الجشع المعدّل): يقارن بين الحزمة الناتجة عن الترتيب بالكثافة وبين أفضل عنصر منفرد يسع الميزانية، ويختار الأعلى قيمة—ما يضمن على الأقل نصف القيمة المثالية (`>= 0.5 * OPT`) بزمن سريع جدًا `O(n log n)`.
+    لحل ذلك دون بطء البرمجة الديناميكية (`DP`)، يستخدم `opensecond-compact` طريقة **Modified Density-Greedy** (الجشع المعدّل): يقارن بين الحزمة الناتجة عن الترتيب بالكثافة وبين أفضل عنصر منفرد يسع الميزانية، ويختار الأعلى قيمة—ما يضمن على الأقل نصف القيمة المثالية (`>= 0.5 * OPT`) بزمن سريع جدًا `O(n log n)`.
 
 related:
   - information-bottleneck

@@ -1,18 +1,18 @@
 ---
-title: "bunyan-perceive: Constrained GBNF, Verbatim Spans & Decision-Token Calibration"
-crateName: "bunyan-perceive"
-description: "Inside bunyan-perceive: Sans-I/O perception, byte-locked GBNF grammar export, verbatim UTF-8 span grounding, decision-token margin calibration, strict Track A gating, and 4-way fan-out."
+title: "opensecond-perceive: Constrained GBNF, Verbatim Spans & Decision-Token Calibration"
+crateName: "opensecond-perceive"
+description: "Inside opensecond-perceive: Sans-I/O perception, byte-locked GBNF grammar export, verbatim UTF-8 span grounding, decision-token margin calibration, strict Track A gating, and 4-way fan-out."
 date: 2026-12-06
 status: "live"
-repoPath: "crates/bunyan-perceive"
+repoPath: "crates/opensecond-perceive"
 lang: "en"
 ---
 
 import Term from '../../components/Term.astro';
 
-`bunyan-perceive` is the seventh pillar in Bunyan. While [`bunyan-ground`](../ground/) anchors entities and predicates and [`bunyan-wake`](../wake/) decides *when* an assistant should wake up, `bunyan-perceive` sits directly at the noisy multilingual intake boundary — turning raw English, Arabic (`MSA` and Levantine), and code-switched messages into calibrated, span-verified signals without waking frontier LLMs on every joke or trusting brittle raw-model outputs.
+`opensecond-perceive` is the seventh pillar in OpenSecond Cognition. While [`opensecond-ground`](../ground/) anchors entities and predicates and [`opensecond-wake`](../wake/) decides *when* an assistant should wake up, `opensecond-perceive` sits directly at the noisy multilingual intake boundary — turning raw English, Arabic (`MSA` and Levantine), and code-switched messages into calibrated, span-verified signals without waking frontier LLMs on every joke or trusting brittle raw-model outputs.
 
-Everything inside [`crates/bunyan-perceive`](https://github.com/aboudzein/bunyan/tree/main/crates/bunyan-perceive) compiles as pure zero-I/O Rust (`default = []`), separated behind <Term id="hexagonal-port" lang="en">hexagonal ports</Term> with optional <Term id="cargo-feature-flag" lang="en">Cargo feature flags</Term> enabling bundled SQLite persistence (`sqlite`) and a 6-tool stdio JSON-RPC 2.0 server (`mcp`).
+Everything inside [`crates/opensecond-perceive`](https://github.com/opensecond/cognition/tree/main/crates/opensecond-perceive) compiles as pure zero-I/O Rust (`default = []`), separated behind <Term id="hexagonal-port" lang="en">hexagonal ports</Term> with optional <Term id="cargo-feature-flag" lang="en">Cargo feature flags</Term> enabling bundled SQLite persistence (`sqlite`) and a 6-tool stdio JSON-RPC 2.0 server (`mcp`).
 
 ---
 
@@ -50,7 +50,7 @@ Suppose your assistant is watching four messages arrive inside `ScopeId("enginee
 Every real chat stream is mostly low-stakes chatter, banter, short acknowledgments, and ambiguous fragments. Always waking a cloud frontier LLM wastes budget and attention; conversely, running a tiny local `1B–2B` model *without* strict gating and span verification silently corrupts durable memory.
 
 <figure class="focus-figure">
-<svg class="focus-svg" viewBox="0 0 720 260" role="img" aria-label="Comparing waking a frontier LLM on every message versus bunyan-perceive local sensory gate">
+<svg class="focus-svg" viewBox="0 0 720 260" role="img" aria-label="Comparing waking a frontier LLM on every message versus opensecond-perceive local sensory gate">
   <rect x="8" y="10" width="334" height="240" rx="10" fill="var(--bg)" stroke="var(--border)" stroke-width="1.5" />
   <text x="175" y="36" text-anchor="middle" fill="var(--text)" font-size="13.5" font-weight="700">Naive: Wake Frontier LLM or Unfiltered 1.7B</text>
   <rect x="24" y="54" width="302" height="36" rx="6" fill="var(--bg-soft)" stroke="var(--border)" />
@@ -63,7 +63,7 @@ Every real chat stream is mostly low-stakes chatter, banter, short acknowledgmen
   <text x="175" y="220" text-anchor="middle" fill="var(--muted)" font-size="11.5">Seq-mean confidence: AUROC 0.391 (blind!)</text>
 
   <rect x="378" y="10" width="334" height="240" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.8" />
-  <text x="545" y="36" text-anchor="middle" fill="var(--accent)" font-size="13.5" font-weight="700">bunyan-perceive Local Sensory Gate</text>
+  <text x="545" y="36" text-anchor="middle" fill="var(--accent)" font-size="13.5" font-weight="700">opensecond-perceive Local Sensory Gate</text>
   <rect x="394" y="54" width="302" height="36" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.3" />
   <text x="545" y="76" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="600">LFM3-1.7B Q4_K_M (1.05 GB, 810 ms p50) + GBNF: 100%</text>
   <rect x="394" y="102" width="302" height="36" rx="6" fill="var(--bg-soft)" stroke="var(--border)" />
@@ -93,7 +93,7 @@ Measured on `60` anonymized bilingual messages (`24` English, `7` Arabic MSA, `1
 
 ## 2. Sans-I/O Architecture: Prepare → Call Model → Verify & Finalize
 
-Inside `bunyan-perceive`, there is zero HTTP client, zero async runtime, and zero hidden filesystem access. The host owns model invocation using <Term id="sans-io-perception" lang="en">Sans-I/O perception</Term>:
+Inside `opensecond-perceive`, there is zero HTTP client, zero async runtime, and zero hidden filesystem access. The host owns model invocation using <Term id="sans-io-perception" lang="en">Sans-I/O perception</Term>:
 
 1. **`prepare(envelope, open_proposals) -> LiftRequest`:** Deterministically resolves `"I"`/`"you"`/`"أنا"`/`"أنت"` and relative dates (`"tomorrow"`, `"بكرة"`), runs `DeterministicKeyExtractor` (URLs, emails, PR refs, task keys, ISO dates) additively, and emits a byte-locked Draft 2020-12 JSON Schema + `llama.cpp` GBNF grammar where `track_b` precedes `track_a`.
 2. **External Model Execution:** The host calls `llama-server` (or `DeterministicStubModel` / `ReplayModel`) and captures raw JSON + per-token `top_logprobs`.
@@ -265,15 +265,15 @@ Whitespace and casing duplicates of the chosen token (e.g. `" true"` vs `"true"`
   <line x1="460" y1="216" x2="508" y2="212" stroke="var(--muted)" stroke-width="1.5" />
 
   <rect x="508" y="18" width="198" height="46" rx="7" fill="var(--bg)" stroke="var(--border)" />
-  <text x="607" y="38" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="700">FocusHandoff (bunyan-focus)</text>
+  <text x="607" y="38" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="700">FocusHandoff (opensecond-focus)</text>
   <text x="607" y="54" text-anchor="middle" fill="var(--muted)" font-size="10">Dialogue act, cues, proposals</text>
 
   <rect x="508" y="74" width="198" height="48" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
-  <text x="607" y="94" text-anchor="middle" fill="var(--accent)" font-size="11.5" font-weight="700">GroundHandoff (bunyan-ground)</text>
+  <text x="607" y="94" text-anchor="middle" fill="var(--accent)" font-size="11.5" font-weight="700">GroundHandoff (opensecond-ground)</text>
   <text x="607" y="110" text-anchor="middle" fill="var(--text)" font-size="10">Mentions + AcceptLocal raw_claims</text>
 
   <rect x="508" y="132" width="198" height="46" rx="7" fill="var(--bg)" stroke="var(--border)" />
-  <text x="607" y="152" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="700">WakeHandoff (bunyan-wake)</text>
+  <text x="607" y="152" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="700">WakeHandoff (opensecond-wake)</text>
   <text x="607" y="168" text-anchor="middle" fill="var(--muted)" font-size="10">Urgency, surprise, requires_escalation</text>
 
   <rect x="508" y="188" width="198" height="50" rx="7" fill="var(--bg)" stroke="var(--border)" />
@@ -348,8 +348,8 @@ With held-out calibration errors $\{e_1 \le \dots \le e_m\}$ (`!is_correct`), `C
 2. **Deadpan sarcasm without exaggerated cues:** On compact `1.7B` models, deadpan irony remains the hardest class (`30%` exact `DialogueAct` on sarcasm in `v0`), making `mutation_gate_margin` selective escalation essential in production.
 3. **Host-supplied NLI weights:** `EntailmentVerifier` is a synchronous port (`NoopEntailmentVerifier`, `TableEntailmentVerifier`) so hosts wanting a cross-encoder check plug it in without adding ONNX or Python dependencies to the crate.
 
-Ready to inspect the code? Follow the numbered tour inside [`crates/bunyan-perceive/src/lib.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-perceive/src/lib.rs), read [`CONCEPTS.md`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-perceive/docs/CONCEPTS.md), or run the bilingual walkthrough:
+Ready to inspect the code? Follow the numbered tour inside [`crates/opensecond-perceive/src/lib.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-perceive/src/lib.rs), read [`CONCEPTS.md`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-perceive/docs/CONCEPTS.md), or run the bilingual walkthrough:
 
 ```bash
-cargo run -p bunyan-perceive --example walkthrough
+cargo run -p opensecond-perceive --example walkthrough
 ```

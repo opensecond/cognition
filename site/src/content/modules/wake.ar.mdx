@@ -1,18 +1,18 @@
 ---
-title: "bunyan-wake: شلال التصفية، وقيمة الحساب VoC، والمعايرة التلقائية"
-crateName: "bunyan-wake"
-description: "شرح مبسّط لحزمة bunyan-wake: التصفية ثلاثية المراحل، حساب جدوى الاستيقاظ VoC، التجميع العصبي LIF، المعايرة بعد NO_REPLY، وعقود التشغيل المحفوظة."
+title: "opensecond-wake: شلال التصفية، وقيمة الحساب VoC، والمعايرة التلقائية"
+crateName: "opensecond-wake"
+description: "شرح مبسّط لحزمة opensecond-wake: التصفية ثلاثية المراحل، حساب جدوى الاستيقاظ VoC، التجميع العصبي LIF، المعايرة بعد NO_REPLY، وعقود التشغيل المحفوظة."
 date: 2026-12-05
 status: "live"
-repoPath: "crates/bunyan-wake"
+repoPath: "crates/opensecond-wake"
 lang: "ar"
 ---
 
 import Term from '../../components/Term.astro';
 
-`bunyan-wake` هي الركن الرابع في «بُنيان». فبينما تنسّق [`bunyan-mnemonic`](../../mnemonic/) التذكّر البشري وتدير [`bunyan-revision`](../revision/) تغيّر الحقائق، تدير `bunyan-wake` **انتباه الوكيل الذكي**: هل يستيقظ الآن أصلًا؟ متى يستيقظ؟ وما الرسائل التي نجمعها له في دفعة واحدة حتى لا يدفع ثمن الوحدات النصية (`tokens`) وتكلفة المقاطعة بلا داعٍ؟
+`opensecond-wake` هي الركن الرابع في «OpenSecond Cognition». فبينما تنسّق [`opensecond-mnemonic`](../../mnemonic/) التذكّر البشري وتدير [`opensecond-revision`](../revision/) تغيّر الحقائق، تدير `opensecond-wake` **انتباه الوكيل الذكي**: هل يستيقظ الآن أصلًا؟ متى يستيقظ؟ وما الرسائل التي نجمعها له في دفعة واحدة حتى لا يدفع ثمن الوحدات النصية (`tokens`) وتكلفة المقاطعة بلا داعٍ؟
 
-كل ما داخل [`crates/bunyan-wake`](https://github.com/aboudzein/bunyan/tree/main/crates/bunyan-wake) يبدأ كنواة Rust نقية بدون ملفات أو شبكة (`default = []`: البناء الافتراضي الخالص)، مع <Term id="cargo-feature-flag" lang="ar">خيارات التفعيل الاختيارية</Term> لإضافة قاعدة بيانات `SQLite` (ملف محلي واحد) عبر `sqlite` وخادم `MCP` (بروتوكول ربط الأدوات بالوكلاء عبر `stdio`) عبر `mcp`.
+كل ما داخل [`crates/opensecond-wake`](https://github.com/opensecond/cognition/tree/main/crates/opensecond-wake) يبدأ كنواة Rust نقية بدون ملفات أو شبكة (`default = []`: البناء الافتراضي الخالص)، مع <Term id="cargo-feature-flag" lang="ar">خيارات التفعيل الاختيارية</Term> لإضافة قاعدة بيانات `SQLite` (ملف محلي واحد) عبر `sqlite` وخادم `MCP` (بروتوكول ربط الأدوات بالوكلاء عبر `stdio`) عبر `mcp`.
 
 ---
 
@@ -51,10 +51,10 @@ import Term from '../../components/Term.astro';
 
 ## 1. شلال التصفية ثلاثي المراحل والمصنّف المقيّد
 
-الدماغ البشري لا يشغّل التفكير الواعي العميق لكل حركة بسيطة. واستلهامًا من نموذج **شبكة الأهمية (`Salience Network`)** لمينون وأودين (2010)، يقسّم `bunyan-wake` الفرز إلى <Term id="salience-cascade" lang="ar">ثلاث مراحل متدرّجة</Term>:
+الدماغ البشري لا يشغّل التفكير الواعي العميق لكل حركة بسيطة. واستلهامًا من نموذج **شبكة الأهمية (`Salience Network`)** لمينون وأودين (2010)، يقسّم `opensecond-wake` الفرز إلى <Term id="salience-cascade" lang="ar">ثلاث مراحل متدرّجة</Term>:
 
-- **المرحلة صفر (`Tier 0`: أقل من `1 ms`، بدون أي نموذج ذكي):** قواعد حتمية سريعة على [`KnownContext`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/src/signal.rs) (البيانات الجاهزة عن المصدر). فحوص المؤقت الثابتة (`ScheduledTimer`) والنشرات البريدية الجماعية (`List-Unsubscribe`) تسقط فورًا؛ أمّا `SystemAlert` (تنبيه نظام)، و<Term id="invalidation-event" lang="ar">`RevisionInvalidation`</Term> (سقوط صلاحية معلومة)، ورسائل المهمّين `VIP`، والإشارات الصريحة `@mentions` فتحسب أهميتها مباشرة.
-- **المرحلة الأولى (`Tier 1`: مصنّف اختياري [`SignalClassifier`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/src/cascade.rs)):** يُستدعى **فقط** للرسائل الغامضة (مثل بريد من مرسل جديد غير `VIP`). يخرج المصنّف <Term id="signal-classifier" lang="ar">ثلاثة أرقام مضبوطة النوع</Term> بدل الكلام الحر:
+- **المرحلة صفر (`Tier 0`: أقل من `1 ms`، بدون أي نموذج ذكي):** قواعد حتمية سريعة على [`KnownContext`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/src/signal.rs) (البيانات الجاهزة عن المصدر). فحوص المؤقت الثابتة (`ScheduledTimer`) والنشرات البريدية الجماعية (`List-Unsubscribe`) تسقط فورًا؛ أمّا `SystemAlert` (تنبيه نظام)، و<Term id="invalidation-event" lang="ar">`RevisionInvalidation`</Term> (سقوط صلاحية معلومة)، ورسائل المهمّين `VIP`، والإشارات الصريحة `@mentions` فتحسب أهميتها مباشرة.
+- **المرحلة الأولى (`Tier 1`: مصنّف اختياري [`SignalClassifier`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/src/cascade.rs)):** يُستدعى **فقط** للرسائل الغامضة (مثل بريد من مرسل جديد غير `VIP`). يخرج المصنّف <Term id="signal-classifier" lang="ar">ثلاثة أرقام مضبوطة النوع</Term> بدل الكلام الحر:
   1. `choice`: متجه احتمالات $(q_0, q_1, q_2, q_3, q_4)$ عبر 5 فئات: `Noise` (ضوضاء)، `Fyi` (للعلم)، `Coordination` (تنسيق)، `ActionRequired` (يحتاج فعلًا)، و`Critical` (حرج).
   2. `urgency_score` $u \in [0, 1]$ تتحوّل بسلاسة إلى زمن التناقص:
      $$\tau(u) = \tau_{\max} \cdot \left(\frac{\tau_{\min}}{\tau_{\max}}\right)^u = 14400 \cdot 2^{-4u}$$
@@ -95,7 +95,7 @@ flowchart TD
    - الأهمية: $V = 0.10(5.0) + 0.55(12.0) + 0.35(30.0) = 0.5 + 6.6 + 10.5 = \mathbf{17.6}$.
    - زمن التناقص: $\tau(0.75) = 14400 \cdot 2^{-4(0.75)} = 14400 / 8 = \mathbf{1800\text{ s}}$.
 
-*(كلا الرقمين مُتحقَّق في [`tests/invariants.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/tests/invariants.rs).)*
+*(كلا الرقمين مُتحقَّق في [`tests/invariants.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/tests/invariants.rs).)*
 
 </details>
 
@@ -152,7 +152,7 @@ $$
    - $\text{DelayLoss}(30.0,\, 600,\, 600) = 30.0(1 - e^{-1}) \approx 18.9636$.
    - $\text{NetValue} = 0.95 \times 18.9636 - 14.60 = 18.0154 - 14.60 = \mathbf{+3.4154} \implies$ **`WakeNow`**.
 
-*(الحالات الثلاث مُتحقَّق منها في [`tests/invariants.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/tests/invariants.rs).)*
+*(الحالات الثلاث مُتحقَّق منها في [`tests/invariants.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/tests/invariants.rs).)*
 
 </details>
 
@@ -204,7 +204,7 @@ flowchart LR
 3. **12:01:00 (`msg-3`):** $U_3 = 1.5462(0.98347) + 0.7795 = \mathbf{2.3002} < 2.7111 \implies$ **`Coalesce`** (`n = 3`).
 4. **12:01:30 (`msg-4`):** $U_4 = 2.3002(0.98347) + 0.7795 = \mathbf{3.0417} \ge 2.7111 \implies$ **`WakeNow`** (`net_value = +0.3306`) ويصدر **عقد تشغيل واحدًا يشمل الرسائل الأربع**.
 
-*(التسلسل الدقيق مُتحقَّق في [`tests/invariants.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/tests/invariants.rs).)*
+*(التسلسل الدقيق مُتحقَّق في [`tests/invariants.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/tests/invariants.rs).)*
 
 </details>
 
@@ -226,7 +226,7 @@ flowchart LR
 
 ## 4. المعايرة التلقائية بعد `NO_REPLY` وخسارة الطوارئ غير المتماثلة
 
-العتبات الثابتة تفشل بسرعة: مؤقت مزعج يوقظ الوكيل كل ساعة ويرجع الوكيل برد `NO_REPLY` (لا حاجة لفعل)، بينما قناة نادرة أخرى تكون مهمة في كل مرة. يعالج `bunyan-wake` كل `(ScopeId, SourceKey)` بنموذج **Beta-Bernoulli** ويطبّق <Term id="no-reply-calibration" lang="ar">المعايرة التلقائية غير المتماثلة</Term> ($\lambda_{\text{FN}} = 5.0 \gg \lambda_{\text{FP}} = 1.0$, $\eta = 0.25$):
+العتبات الثابتة تفشل بسرعة: مؤقت مزعج يوقظ الوكيل كل ساعة ويرجع الوكيل برد `NO_REPLY` (لا حاجة لفعل)، بينما قناة نادرة أخرى تكون مهمة في كل مرة. يعالج `opensecond-wake` كل `(ScopeId, SourceKey)` بنموذج **Beta-Bernoulli** ويطبّق <Term id="no-reply-calibration" lang="ar">المعايرة التلقائية غير المتماثلة</Term> ($\lambda_{\text{FN}} = 5.0 \gg \lambda_{\text{FP}} = 1.0$, $\eta = 0.25$):
 
 $$
 p = \frac{\alpha_0 + \text{acted}}{\alpha_0 + \beta_0 + \text{acted} + \text{no\_reply}} \in (0, 1)
@@ -268,7 +268,7 @@ flowchart LR
 4. **بلاغ واحد `AckMissedUrgency` (أمر عاجل فات الوكيل):** $\Delta\theta = -0.25 \times 5.0 = \mathbf{-1.25}$، فتهبط $\theta$ فورًا من $+2.00$ إلى $\mathbf{+0.75}$ (ما يعادل تعويض خمسة إنذارات كاذبة في خطوة واحدة!).
 5. **وصول `RevisionInvalidation` مهم ($V = 21.0 \ge 15.0$) من نفس المصدر:** يتفعّل حدّ الأمان (`safety_floor_applied = true`)، فيفرض $p_{\text{eff}} = \mathbf{0.50}$ و$\theta_{\text{eff}} = \mathbf{0.00}$.
 
-*(مُتحقَّق في [`tests/invariants.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/tests/invariants.rs).)*
+*(مُتحقَّق في [`tests/invariants.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/tests/invariants.rs).)*
 
 </details>
 
@@ -290,7 +290,7 @@ flowchart LR
 
 ## 5. عقود التشغيل المحفوظة والتسليم المضمون (`At-Least-Once`)
 
-إذا اعتمدت على دالة داخل الذاكرة فقط، ستضيع التنبيهات الحرجة لو انهار العامل أو نفدت ذاكرته (`OOM`)؛ وإذا أعدت المحاولة عشوائيًا فستُرسل الردود مرتين. يفصل `bunyan-wake` **قرار الاستيقاظ** عن **تنفيذه** عبر <Term id="durable-lease" lang="ar">عقود [`WakeLease`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/src/lease.rs) المحفوظة</Term>، مع سياج مهلة `TTL`، و<Term id="at-least-once-delivery" lang="ar">مفتاح منع التكرار [`IdempotencyKey`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/src/lease.rs)</Term> المشتق من `(scope, target, sorted signal_ids)`:
+إذا اعتمدت على دالة داخل الذاكرة فقط، ستضيع التنبيهات الحرجة لو انهار العامل أو نفدت ذاكرته (`OOM`)؛ وإذا أعدت المحاولة عشوائيًا فستُرسل الردود مرتين. يفصل `opensecond-wake` **قرار الاستيقاظ** عن **تنفيذه** عبر <Term id="durable-lease" lang="ar">عقود [`WakeLease`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/src/lease.rs) المحفوظة</Term>، مع سياج مهلة `TTL`، و<Term id="at-least-once-delivery" lang="ar">مفتاح منع التكرار [`IdempotencyKey`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/src/lease.rs)</Term> المشتق من `(scope, target, sorted signal_ids)`:
 
 ```mermaid
 flowchart LR
@@ -309,7 +309,7 @@ flowchart LR
 4. يستعيد المشرف العقود المنتهية عبر `reclaim_expired(..., 21:06:00Z)` $\implies$ يعود `lease-0007` إلى `Pending` مع الحفاظ على نفس `idempotency_key`.
 5. يأخذ `Worker B` العقد عبر `claim_lease(..., 21:06:05Z)` $\implies$ **`attempt = 2`** مع **نفس `idempotency_key` حرفيًا**، وينفّذ المهمة بأمان ويسلم `AckActed`.
 
-*(مُتحقَّق في [`tests/invariants.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/tests/invariants.rs) وعبر إعادة تشغيل `SQLite` في [`tests/mcp_server.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/tests/mcp_server.rs).)*
+*(مُتحقَّق في [`tests/invariants.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/tests/invariants.rs) وعبر إعادة تشغيل `SQLite` في [`tests/mcp_server.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/tests/mcp_server.rs).)*
 
 </details>
 
@@ -331,17 +331,17 @@ flowchart LR
 
 ## 6. محاكاة قابلة للتشغيل ليوم كامل (24 ساعة)
 
-شغّل المحاكاة المدمجة (`crates/bunyan-wake/examples/walkthrough.rs`) لتتبع السيناريوهات كلها على مدار 24 ساعة:
+شغّل المحاكاة المدمجة (`crates/opensecond-wake/examples/walkthrough.rs`) لتتبع السيناريوهات كلها على مدار 24 ساعة:
 
 ```bash
-cargo run -p bunyan-wake --example walkthrough
+cargo run -p opensecond-wake --example walkthrough
 ```
 
 المخرج الفعلي:
 
 ```text
 ========================================================================
-  bunyan-wake :: 24-Hour Salience Cascade & Value-of-Computation Tour
+  opensecond-wake :: 24-Hour Salience Cascade & Value-of-Computation Tour
 ========================================================================
 
 [02:30] VIP DM (quiet hours) -> DeferUntil { at: Timestamp(1796454000), net_value_now: -9.973790988564241, wake_cost_now: 14.6, reason: "quiet-hours surcharge exceeds expected delay loss" }
@@ -371,13 +371,13 @@ cargo run -p bunyan-wake --example walkthrough
 
 ## 7. قاعدة SQLite، وخادم MCP، ومهارة الوكيل
 
-تعيش كل محوّلات التخزين والبروتوكول داخل `crates/bunyan-wake/` خلف <Term id="cargo-feature-flag" lang="ar">خيارات التفعيل في Cargo</Term> ومربوطة عبر <Term id="hexagonal-port" lang="ar">واجهة الفصل `WakeStore`</Term>:
+تعيش كل محوّلات التخزين والبروتوكول داخل `crates/opensecond-wake/` خلف <Term id="cargo-feature-flag" lang="ar">خيارات التفعيل في Cargo</Term> ومربوطة عبر <Term id="hexagonal-port" lang="ar">واجهة الفصل `WakeStore`</Term>:
 
 | خيار التفعيل | المحتوى | الاعتماديات الخارجية |
 | --- | --- | --- |
 | `default = []` | النواة الصافية بلا ملفات + `InMemoryWakeStore` (تخزين في الذاكرة) | `serde` و`thiserror` فقط |
 | `sqlite` | `SqliteWakeStore` (`src/sqlite.rs`): وضع `WAL` (كتابة سريعة وآمنة)، مفاتيح أجنبية `FKs`، `schema_migrations`، وعزل `(scope, ...)` | `rusqlite` (`bundled`)، `serde_json` |
-| `mcp` | `sqlite` + خادم `bunyan-wake-mcp` عبر `stdio JSON-RPC 2.0` (`--db`، `--scope`، 6 أدوات) + إضافة الوكيل ([`plugin/`](https://github.com/aboudzein/bunyan/tree/main/crates/bunyan-wake/plugin)) | نفس اعتماديات `sqlite` |
+| `mcp` | `sqlite` + خادم `opensecond-wake-mcp` عبر `stdio JSON-RPC 2.0` (`--db`، `--scope`، 6 أدوات) + إضافة الوكيل ([`plugin/`](https://github.com/opensecond/cognition/tree/main/crates/opensecond-wake/plugin)) | نفس اعتماديات `sqlite` |
 
 أدوات `MCP` المتاحة: `wake_ingest_signal`، و`wake_poll_due`، و`wake_claim_lease`، و`wake_commit_outcome`، و`wake_reclaim_expired`، و`wake_source_stats`.
 
@@ -385,7 +385,7 @@ cargo run -p bunyan-wake --example walkthrough
 
 ## 8. النظرية الثابتة مقابل الاختيارات الهندسية — ومتى ينكسر النموذج؟
 
-كل وحدة في «بُنيان» تذكر الأساس النظري الصريح ومواضع حدوده في الواقع:
+كل وحدة في «OpenSecond Cognition» تذكر الأساس النظري الصريح ومواضع حدوده في الواقع:
 
 - **النظرية الثابتة:** شبكة الأهمية *Salience Network* (مينون وأودين 2010)، التحكم الحَدَثي *Event-Triggered Control* (2002/2007)، معايير *Value of Computation* (1987/1989)، النموذج العصبي *Leaky Integrate-and-Fire* (1907)، ومعايرة *Beta-Bernoulli*.
 - **اختيارات هندسية قابلة للتعديل:** أوزان الفئات `[0, 1.5, 5, 12, 30]`، وأسّ الازدحام التربيعي `2`، وسقف الانتظار `900 s`، وحدّ الأمان `V >= 15.0` هي ثوابت ضبط عملية وليست قوانين فيزيائية مطلقة.
@@ -403,15 +403,15 @@ cargo run -p bunyan-wake --example walkthrough
 
 | الترتيب | الوحدة | ما الذي تبحث عنه |
 | --- | --- | --- |
-| 1 | [`src/signal.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/src/signal.rs) | `ScopeId`، `TargetId`، `SourceKey`، `ChannelKind`، `CategoryDistribution`، `KnownContext`، وتوقيت `Timestamp` |
-| 2 | [`src/cascade.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/src/cascade.rs) | قواعد `Tier 0` تحت `1 ms`، معامل الموعد النهائي، `urgency_to_tau_secs`، وواجهة `SignalClassifier` |
-| 3 | [`src/voc.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/src/voc.rs) | دوال `delay_loss`، و`wake_cost`، و`net_value`، و`RuntimeState`، و`WakeDecision` |
-| 4 | [`src/bucket.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/src/bucket.rs) | سلة `PendingBucket` لنموذج `LIF`، وتجميع الدفعات، وتأجيل ساعات الهدوء |
-| 5 | [`src/calibrate.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/src/calibrate.rs) | إحصاءات `SourceStats` (`Beta-Bernoulli`)، وتحديث `FN/FP` غير المتماثل، وحدّ الأمان |
-| 6 | [`src/lease.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/src/lease.rs) | عقد `WakeLease`، ومفتاح `IdempotencyKey` المستقل عن الترتيب، ونتائج `WakeOutcome` |
-| 7 | [`src/store.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/src/store.rs) و[`src/engine.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/src/engine.rs) | واجهة الفصل `WakeStore`، ومخزن الذاكرة `InMemoryWakeStore`، والمحرّك `WakeEngine` |
-| — | [`src/sqlite.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/src/sqlite.rs) | مخزن `SqliteWakeStore` (وضع `WAL`، المفاتيح الأجنبية، جدول `schema_migrations`) |
-| — | [`src/bin/bunyan-wake-mcp.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/src/bin/bunyan-wake-mcp.rs) | خادم `stdio JSON-RPC 2.0 MCP` (`6` أدوات) |
-| — | [`docs/CONCEPTS.md`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/docs/CONCEPTS.md) | المراجع العلمية، والتقديرات الهندسية، وحدود الصدق |
-| — | [`docs/ADR-0001`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/docs/ADR-0001-wake-architecture.md) | وثيقة القرار المعماري والمفاضلات |
-| — | [`tests/invariants.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/tests/invariants.rs) | اختبارات الثوابت الرياضية والأمثلة الرقمية المذكورة هنا |
+| 1 | [`src/signal.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/src/signal.rs) | `ScopeId`، `TargetId`، `SourceKey`، `ChannelKind`، `CategoryDistribution`، `KnownContext`، وتوقيت `Timestamp` |
+| 2 | [`src/cascade.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/src/cascade.rs) | قواعد `Tier 0` تحت `1 ms`، معامل الموعد النهائي، `urgency_to_tau_secs`، وواجهة `SignalClassifier` |
+| 3 | [`src/voc.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/src/voc.rs) | دوال `delay_loss`، و`wake_cost`، و`net_value`، و`RuntimeState`، و`WakeDecision` |
+| 4 | [`src/bucket.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/src/bucket.rs) | سلة `PendingBucket` لنموذج `LIF`، وتجميع الدفعات، وتأجيل ساعات الهدوء |
+| 5 | [`src/calibrate.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/src/calibrate.rs) | إحصاءات `SourceStats` (`Beta-Bernoulli`)، وتحديث `FN/FP` غير المتماثل، وحدّ الأمان |
+| 6 | [`src/lease.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/src/lease.rs) | عقد `WakeLease`، ومفتاح `IdempotencyKey` المستقل عن الترتيب، ونتائج `WakeOutcome` |
+| 7 | [`src/store.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/src/store.rs) و[`src/engine.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/src/engine.rs) | واجهة الفصل `WakeStore`، ومخزن الذاكرة `InMemoryWakeStore`، والمحرّك `WakeEngine` |
+| — | [`src/sqlite.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/src/sqlite.rs) | مخزن `SqliteWakeStore` (وضع `WAL`، المفاتيح الأجنبية، جدول `schema_migrations`) |
+| — | [`src/bin/opensecond-wake-mcp.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/src/bin/opensecond-wake-mcp.rs) | خادم `stdio JSON-RPC 2.0 MCP` (`6` أدوات) |
+| — | [`docs/CONCEPTS.md`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/docs/CONCEPTS.md) | المراجع العلمية، والتقديرات الهندسية، وحدود الصدق |
+| — | [`docs/ADR-0001`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/docs/ADR-0001-wake-architecture.md) | وثيقة القرار المعماري والمفاضلات |
+| — | [`tests/invariants.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/tests/invariants.rs) | اختبارات الثوابت الرياضية والأمثلة الرقمية المذكورة هنا |

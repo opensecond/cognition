@@ -5,7 +5,7 @@ en:
   full_explanation: |
     The 3-way Bayes risk thresholds `T_low` and `T_high` assume input probabilities are truthful. Overconfident raw scorers routinely emit `0.90` on pairs that turn out true only half the time, blowing straight past `T_high`.
 
-    `bunyan-ground` bins verified outcomes from `record_feedback()` into 10 uniform intervals `[0.0, 0.1) .. [0.9, 1.0]` and tracks `ECE = sum_b (|B_b| / N) * |acc(B_b) - conf(B_b)|`. Online **Platt logit scaling** (`temperature`, `bias`) calibrates incoming probabilities before gating, while false-merge or false-split feedback gently tightens `C_FM` and `C_FS`.
+    `opensecond-ground` bins verified outcomes from `record_feedback()` into 10 uniform intervals `[0.0, 0.1) .. [0.9, 1.0]` and tracks `ECE = sum_b (|B_b| / N) * |acc(B_b) - conf(B_b)|`. Online **Platt logit scaling** (`temperature`, `bias`) calibrates incoming probabilities before gating, while false-merge or false-split feedback gently tightens `C_FM` and `C_FS`.
 
 ar:
   title: "خطأ المعايرة المتوقّع (ECE Calibration)"
@@ -14,7 +14,7 @@ ar:
   full_explanation: |
     بوابة بايز تفترض أن الاحتمال الذي يدخلها صادق. لكن النماذج والمقيّمات النصّية تميل للمبالغة في الثقة، فتُعطي `0.92` لأسماء متشابهة شكليًا فتتجاوز حد الدمج `T_high` بالخطأ.
 
-    تقسم نواة `bunyan-ground` النتائج المصحّحة إلى ١٠ سلال احتمالية وتقيس الفارق المرجّح **ECE** (`Expected Calibration Error`: متوسط الفرق بين الثقة المتوقّعة والدقة الفعلية). ومع كل إشارة من `record_feedback`، يضبط المحرك معاملَي **Platt scaling** (تحجيم الحرارة والإزاحة `temperature, bias`)، ويرفع تكلفة الخطأ إذا تكرّر الدمج الخاطئ.
+    تقسم نواة `opensecond-ground` النتائج المصحّحة إلى ١٠ سلال احتمالية وتقيس الفارق المرجّح **ECE** (`Expected Calibration Error`: متوسط الفرق بين الثقة المتوقّعة والدقة الفعلية). ومع كل إشارة من `record_feedback`، يضبط المحرك معاملَي **Platt scaling** (تحجيم الحرارة والإزاحة `temperature, bias`)، ويرفع تكلفة الخطأ إذا تكرّر الدمج الخاطئ.
 
 related:
   - bayes-risk-gate

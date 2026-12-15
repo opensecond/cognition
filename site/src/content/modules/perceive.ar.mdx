@@ -1,18 +1,18 @@
 ---
-title: "bunyan-perceive: بوابة الإدراك اللغوي المقيَّدة، والتحقق الحرفي، ومعايرة رموز القرار"
-crateName: "bunyan-perceive"
-description: "شرح مبسّط لحزمة bunyan-perceive: بوابة إدراك خالية من الشبكة، وتصدير قواعد GBNF، وفحص الاقتباس ببايتات UTF-8، ومعايرة هوامش القرار، وبوابة منع التسميم ثنائية المسار."
+title: "opensecond-perceive: بوابة الإدراك اللغوي المقيَّدة، والتحقق الحرفي، ومعايرة رموز القرار"
+crateName: "opensecond-perceive"
+description: "شرح مبسّط لحزمة opensecond-perceive: بوابة إدراك خالية من الشبكة، وتصدير قواعد GBNF، وفحص الاقتباس ببايتات UTF-8، ومعايرة هوامش القرار، وبوابة منع التسميم ثنائية المسار."
 date: 2026-12-06
 status: "live"
-repoPath: "crates/bunyan-perceive"
+repoPath: "crates/opensecond-perceive"
 lang: "ar"
 ---
 
 import Term from '../../components/Term.astro';
 
-`bunyan-perceive` هي الركن السابع في منظومة «بُنيان». فبينما تتولى [`bunyan-ground`](../ground/) تثبيت الأسماء والروابط وتقرّر [`bunyan-wake`](../wake/) *متى* يستيقظ المساعد، تقف `bunyan-perceive` مباشرة على بوابة الاستقبال اللغوي — لتحوّل الرسائل الفوضوية بالعربية الفصحى والعامية الشامية والإنجليزية والمختلطة إلى إشارات مضبوطة وموثّقة بالاقتباس، دون إيقاظ النماذج السحابية المكلفة على كل مجاملة عابرة، ودون السماح لنكتة ساخرة بتسميم الذاكرة.
+`opensecond-perceive` هي الركن السابع في منظومة «OpenSecond Cognition». فبينما تتولى [`opensecond-ground`](../ground/) تثبيت الأسماء والروابط وتقرّر [`opensecond-wake`](../wake/) *متى* يستيقظ المساعد، تقف `opensecond-perceive` مباشرة على بوابة الاستقبال اللغوي — لتحوّل الرسائل الفوضوية بالعربية الفصحى والعامية الشامية والإنجليزية والمختلطة إلى إشارات مضبوطة وموثّقة بالاقتباس، دون إيقاظ النماذج السحابية المكلفة على كل مجاملة عابرة، ودون السماح لنكتة ساخرة بتسميم الذاكرة.
 
-تعمل الحزمة [`crates/bunyan-perceive`](https://github.com/aboudzein/bunyan/tree/main/crates/bunyan-perceive) كنواة `Rust` نقية خالية من الملفات والشبكة (`default = []`)، خلف <Term id="hexagonal-port" lang="ar">منافذ سداسية (`Hexagonal Ports`)</Term> مع <Term id="cargo-feature-flag" lang="ar">خيارات تفعيل اختيارية</Term> لحفظ الحالة في `SQLite` وتشغيل خادم `MCP` بست أدوات عبر `stdio`.
+تعمل الحزمة [`crates/opensecond-perceive`](https://github.com/opensecond/cognition/tree/main/crates/opensecond-perceive) كنواة `Rust` نقية خالية من الملفات والشبكة (`default = []`)، خلف <Term id="hexagonal-port" lang="ar">منافذ سداسية (`Hexagonal Ports`)</Term> مع <Term id="cargo-feature-flag" lang="ar">خيارات تفعيل اختيارية</Term> لحفظ الحالة في `SQLite` وتشغيل خادم `MCP` بست أدوات عبر `stdio`.
 
 ---
 
@@ -50,7 +50,7 @@ import Term from '../../components/Term.astro';
 في المحادثات الحقيقية، معظم الرسائل مجاملات قصيرة أو مزاح أو تحيات. إرسال كل رسالة إلى نموذج سحابي كبير يضيع المال والوقت، وفي المقابل ترك نموذج محلي بحجم `1.7B` يكتب مباشرة في الذاكرة دون بوابات يسبّب تسميمًا صامتًا للحقائق.
 
 <figure class="focus-figure">
-<svg class="focus-svg" viewBox="0 0 720 260" role="img" aria-label="مقارنة بين إيقاظ النموذج السحابي دائمًا وبوابة الإدراك المحلية في bunyan-perceive">
+<svg class="focus-svg" viewBox="0 0 720 260" role="img" aria-label="مقارنة بين إيقاظ النموذج السحابي دائمًا وبوابة الإدراك المحلية في opensecond-perceive">
   <rect x="378" y="10" width="334" height="240" rx="10" fill="var(--bg)" stroke="var(--border)" stroke-width="1.5" />
   <text x="545" y="36" text-anchor="middle" fill="var(--text)" font-size="13.5" font-weight="700">النهج الساذج: سحابي دائم أو 1.7B بلا ضوابط</text>
   <rect x="394" y="54" width="302" height="36" rx="6" fill="var(--bg-soft)" stroke="var(--border)" />
@@ -63,7 +63,7 @@ import Term from '../../components/Term.astro';
   <text x="545" y="220" text-anchor="middle" fill="var(--muted)" font-size="11.5">متوسط السلسلة: AUROC 0.391 (تَشَبُّع أعمى)</text>
 
   <rect x="8" y="10" width="334" height="240" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.8" />
-  <text x="175" y="36" text-anchor="middle" fill="var(--accent)" font-size="13.5" font-weight="700">بوابة الإدراك المحلية bunyan-perceive</text>
+  <text x="175" y="36" text-anchor="middle" fill="var(--accent)" font-size="13.5" font-weight="700">بوابة الإدراك المحلية opensecond-perceive</text>
   <rect x="24" y="54" width="302" height="36" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.3" />
   <text x="175" y="76" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="600">LFM3-1.7B Q4_K_M (1.05 GB, 810 ms) + GBNF: 100%</text>
   <rect x="24" y="102" width="302" height="36" rx="6" fill="var(--bg-soft)" stroke="var(--border)" />
@@ -93,7 +93,7 @@ import Term from '../../components/Term.astro';
 
 ## ٢. معمارية Sans-I/O: تجهيز الطلب ← تشغيل النموذج ← التحقق والإخراج
 
-لا تحوي نواة `bunyan-perceive` أي عميل HTTP أو خادم async أو تعامل خفي مع القرص. يتولى البرنامج المضيف تشغيل النموذج عبر <Term id="sans-io-perception" lang="ar">نمط `Sans-I/O` (فصل الإدخال والإخراج)</Term> في ثلاث خطوات واضحة:
+لا تحوي نواة `opensecond-perceive` أي عميل HTTP أو خادم async أو تعامل خفي مع القرص. يتولى البرنامج المضيف تشغيل النموذج عبر <Term id="sans-io-perception" lang="ar">نمط `Sans-I/O` (فصل الإدخال والإخراج)</Term> في ثلاث خطوات واضحة:
 
 1. **`prepare(envelope, open_proposals) -> LiftRequest`:** يربط الضمائر («أنا»، «أنت»، `I`, `you`) والتواريخ النسبية («بكرة»، `tomorrow`)، ويستخرج الروابط والبريد وأرقام المهام إضافيًا عبر `DeterministicKeyExtractor`، ثم يصدر قواعد `GBNF` متطابقة مع `JSON Schema` تضع `track_b` قبل `track_a`.
 2. **تشغيل النموذج خارجيًا:** يرسل المضيف الطلب إلى `llama-server` (أو نموذج إعادة التشغيل `ReplayModel`) ويجمع النص مع سجل احتمالات الرموز `top_logprobs`.
@@ -265,15 +265,15 @@ $$
   <line x1="260" y1="216" x2="212" y2="212" stroke="var(--muted)" stroke-width="1.5" />
 
   <rect x="14" y="18" width="198" height="46" rx="7" fill="var(--bg)" stroke="var(--border)" />
-  <text x="113" y="38" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="700">FocusHandoff (bunyan-focus)</text>
+  <text x="113" y="38" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="700">FocusHandoff (opensecond-focus)</text>
   <text x="113" y="54" text-anchor="middle" fill="var(--muted)" font-size="10">الفعل الحواري والاقتراحات والمقاطعات</text>
 
   <rect x="14" y="74" width="198" height="48" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
-  <text x="113" y="94" text-anchor="middle" fill="var(--accent)" font-size="11.5" font-weight="700">GroundHandoff (bunyan-ground)</text>
+  <text x="113" y="94" text-anchor="middle" fill="var(--accent)" font-size="11.5" font-weight="700">GroundHandoff (opensecond-ground)</text>
   <text x="113" y="110" text-anchor="middle" fill="var(--text)" font-size="10">الكيانات + الادعاءات المقبولة محليًا فقط</text>
 
   <rect x="14" y="132" width="198" height="46" rx="7" fill="var(--bg)" stroke="var(--border)" />
-  <text x="113" y="152" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="700">WakeHandoff (bunyan-wake)</text>
+  <text x="113" y="152" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="700">WakeHandoff (opensecond-wake)</text>
   <text x="113" y="168" text-anchor="middle" fill="var(--muted)" font-size="10">الاستعجال والمفاجأة وحالة التصعيد</text>
 
   <rect x="14" y="188" width="198" height="50" rx="7" fill="var(--bg)" stroke="var(--border)" />
@@ -347,8 +347,8 @@ $$
 2. **السخرية الهادئة بلا مبالغة واضحة:** تظل الفكاهة الجافة أصعب فئة على النماذج الصغيرة (`30%` دقة في تصنيف `Joke` على `1.7B`)، وهنا يعمل التصعيد بهامش القرار كصمام أمان أساسي.
 3. **أوزان التحقق الدلالي `NLI` اختيارية للمضيف:** نوفّر منفذ `EntailmentVerifier` دون ربط مكتبات ثقيلة داخل نواة `Rust`.
 
-لاستكشاف التنفيذ خطوة بخطوة، تصفّح جولة القراءة في [`crates/bunyan-perceive/src/lib.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-perceive/src/lib.rs) أو شغّل المحاكاة التفاعلية ثنائية اللغة:
+لاستكشاف التنفيذ خطوة بخطوة، تصفّح جولة القراءة في [`crates/opensecond-perceive/src/lib.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-perceive/src/lib.rs) أو شغّل المحاكاة التفاعلية ثنائية اللغة:
 
 ```bash
-cargo run -p bunyan-perceive --example walkthrough
+cargo run -p opensecond-perceive --example walkthrough
 ```

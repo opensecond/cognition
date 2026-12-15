@@ -7,7 +7,7 @@ en:
 
     Without a TMS, changing a core belief leaves stale plans, draft announcements, and warmed caches silently acting on obsolete assumptions. With a TMS, the moment any ancestor claim leaves `Active`, a cycle-safe breadth-first walk locates every reachable dependent—direct or transitive—and marks it stale.
 
-    In `bunyan-revision`, `cascade_invalidations` runs deterministically inside every revision step and supports arbitrary dependency graphs (including mutual cycles) without infinite loops.
+    In `opensecond-revision`, `cascade_invalidations` runs deterministically inside every revision step and supports arbitrary dependency graphs (including mutual cycles) without infinite loops.
 
 ar:
   title: "تتبّع الاعتمادية لدُويل (Doyle TMS)"
@@ -18,7 +18,7 @@ ar:
 
     من دون هذا النظام، تتغيّر المعلومة الأساسية وتبقى المسودات والخطط تعمل على افتراضات ميتة. أمّا معه، ففي اللحظة التي يخرج فيها أي ادعاء أصل من حالة `Active` (نشط)، تنطلق دالة `cascade_invalidations` لتتبع السلسلة خطوة بخطوة بطريقة **BFS** (بحث بالعرض يمرّ على كل التوابع طبقة بعد طبقة بدون دوران لا نهائي).
 
-    ويشتغل هذا التتبع بشكل حتمي داخل كل خطوة في `bunyan-revision`، وينتهي بأمان حتى لو وُجدت حلقات اعتماد متبادلة بين المهام.
+    ويشتغل هذا التتبع بشكل حتمي داخل كل خطوة في `opensecond-revision`، وينتهي بأمان حتى لو وُجدت حلقات اعتماد متبادلة بين المهام.
 
 related:
   - invalidation-event

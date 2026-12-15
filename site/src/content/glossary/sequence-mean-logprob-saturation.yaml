@@ -5,7 +5,7 @@ en:
   full_explanation: |
     In unconstrained text generation, taking the mean token logprob is a classic confidence heuristic. Under grammar-constrained JSON decoding, that heuristic breaks completely: the model has zero uncertainty about `{`, `"track_a":`, or `, "claims":`, so dozens of syntax tokens contribute `logprob ≈ 0.0` (`p ≈ 1.0`).
 
-    `bunyan-perceive` models this explicitly via `diagnose_sequence_saturation()`, comparing `seq_conf` against `key_field_min_prob` and the fraction of forced syntax tokens (`forced_syntax_token_fraction`) so downstream gates never treat grammar-induced certainty as semantic truth.
+    `opensecond-perceive` models this explicitly via `diagnose_sequence_saturation()`, comparing `seq_conf` against `key_field_min_prob` and the fraction of forced syntax tokens (`forced_syntax_token_fraction`) so downstream gates never treat grammar-induced certainty as semantic truth.
 
 ar:
   title: "تَشَبُّع متوسط احتمالات التسلسل (Sequence-Mean Logprob Saturation)"

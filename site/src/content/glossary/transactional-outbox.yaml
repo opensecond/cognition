@@ -1,24 +1,24 @@
 en:
   title: "Transactional Outbox"
   short_intuition: "Saving alert events inside the same database transaction as the state change so crashes never drop notifications."
-  real_life_example: "Instead of updating the DB and firing a webhook separately (where one might crash), `bunyan-revision` saves `claims` and `invalidation_events` in one atomic commit."
+  real_life_example: "Instead of updating the DB and firing a webhook separately (where one might crash), `opensecond-revision` saves `claims` and `invalidation_events` in one atomic commit."
   full_explanation: |
     Sending an HTTP webhook or message-queue notification immediately after a database write creates the classic **dual-write bug**: if the database commits and the process crashes before the webhook fires, downstream listeners never learn the belief changed; if the webhook fires first and the database rolls back, listeners act on phantom updates.
 
     The **Transactional Outbox** pattern fixes this by treating outgoing notifications as ordinary rows committed in the exact same ACID transaction as the state transition itself. A separate relay worker can then read uncommitted-free events reliably at its own pace.
 
-    In `bunyan-revision`, the pure domain core returns `RevisionReceipt.invalidation_events` synchronously in memory, and `SqliteRevisionStore` writes claims, conflicts, and `invalidation_events` in a single SQLite transaction using `INSERT OR IGNORE` for idempotency.
+    In `opensecond-revision`, the pure domain core returns `RevisionReceipt.invalidation_events` synchronously in memory, and `SqliteRevisionStore` writes claims, conflicts, and `invalidation_events` in a single SQLite transaction using `INSERT OR IGNORE` for idempotency.
 
 ar:
   title: "جدول التنبيهات المحفوظ مع البيانات (Transactional Outbox)"
   short_intuition: "حفظ إشعارات التغيير داخل نفس عملية الحفظ في قاعدة البيانات حتى لا تضيع التنبيهات لو تعطل السيرفر فجأة."
-  real_life_example: "بدل تحديث قاعدة البيانات ثم إرسال `Webhook` (نداء شبكي خارجي) منفصل قد يفشل، يحفظ `bunyan-revision` تغيّر الادعاء وجدول `invalidation_events` في معاملة `SQLite` واحدة."
+  real_life_example: "بدل تحديث قاعدة البيانات ثم إرسال `Webhook` (نداء شبكي خارجي) منفصل قد يفشل، يحفظ `opensecond-revision` تغيّر الادعاء وجدول `invalidation_events` في معاملة `SQLite` واحدة."
   full_explanation: |
     إرسال إشعار شبكي خارجي (`Webhook` أو رسالة طابور) بعد الكتابة في قاعدة البيانات يخلق مشكلة **Dual-Write** (الكتابة المزدوجة): لو نجحت القاعدة وانقطع الخادم قبل الإرسال، لا تعلم الأنظمة التابعة بالتغيير؛ ولو انعكست القاعدة بعد الإرسال، تتصرف الأنظمة على خبر وهمي.
 
     يحلّ نمط **Transactional Outbox** (صندوق الصادر ضمن المعاملة) هذه المشكلة بجعل التنبيهات صفوفًا داخل نفس القاعدة، تُحفظ داخل معاملة **ACID** واحدة (معاملة تكتمل كلها أو تتراجع كلها) مع تحديث البيانات نفسه، ثم يقرأها عامل التوصيل بأمان حتى بعد إعادة التشغيل.
 
-    في `bunyan-revision`، تعيد النواة الأحداث في الذاكرة ضمن `RevisionReceipt.invalidation_events`، وتحفظها طبقة **SQLite** مع الادعاءات والتعارضات في معاملة واحدة مع `INSERT OR IGNORE` (تجاهل التكرار عند إعادة التنفيذ).
+    في `opensecond-revision`، تعيد النواة الأحداث في الذاكرة ضمن `RevisionReceipt.invalidation_events`، وتحفظها طبقة **SQLite** مع الادعاءات والتعارضات في معاملة واحدة مع `INSERT OR IGNORE` (تجاهل التكرار عند إعادة التنفيذ).
 
 related:
   - invalidation-event

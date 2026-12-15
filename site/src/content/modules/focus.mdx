@@ -1,18 +1,18 @@
 ---
-title: "bunyan-focus: Discourse Focus Stack, Sticky-CRP & MCKP Packing"
-crateName: "bunyan-focus"
-description: "Inside bunyan-focus: Grosz & Sidner discourse focus stack, Sticky-CRP 3-way turn routing with candidate promotion, ACT-R spreading activation, dual Dominance/Precedence DAGs, and 4-tier MCKP context packing."
+title: "opensecond-focus: Discourse Focus Stack, Sticky-CRP & MCKP Packing"
+crateName: "opensecond-focus"
+description: "Inside opensecond-focus: Grosz & Sidner discourse focus stack, Sticky-CRP 3-way turn routing with candidate promotion, ACT-R spreading activation, dual Dominance/Precedence DAGs, and 4-tier MCKP context packing."
 date: 2026-12-06
 status: "live"
-repoPath: "crates/bunyan-focus"
+repoPath: "crates/opensecond-focus"
 lang: "en"
 ---
 
 import Term from '../../components/Term.astro';
 
-`bunyan-focus` is the sixth pillar in Bunyan. While [`bunyan-compact`](../compact/) compresses raw history tokens and [`bunyan-wake`](../wake/) decides *when* an agent should wake up, `bunyan-focus` keeps **multi-thread conversation attention coherent**: tracking which project sits on top of the stack, stopping off-topic chatter from hijacking or polluting active goals, honoring prerequisite blockers across subtasks, and packing bounded prompts without amputating paused work.
+`opensecond-focus` is the sixth pillar in OpenSecond Cognition. While [`opensecond-compact`](../compact/) compresses raw history tokens and [`opensecond-wake`](../wake/) decides *when* an agent should wake up, `opensecond-focus` keeps **multi-thread conversation attention coherent**: tracking which project sits on top of the stack, stopping off-topic chatter from hijacking or polluting active goals, honoring prerequisite blockers across subtasks, and packing bounded prompts without amputating paused work.
 
-Everything inside [`crates/bunyan-focus`](https://github.com/aboudzein/bunyan/tree/main/crates/bunyan-focus) compiles as pure zero-I/O Rust (`default = []`), separated behind <Term id="hexagonal-port" lang="en">hexagonal ports</Term> with optional <Term id="cargo-feature-flag" lang="en">Cargo feature flags</Term> enabling bundled SQLite persistence (`sqlite`) and a 6-tool stdio JSON-RPC 2.0 server (`mcp`).
+Everything inside [`crates/opensecond-focus`](https://github.com/opensecond/cognition/tree/main/crates/opensecond-focus) compiles as pure zero-I/O Rust (`default = []`), separated behind <Term id="hexagonal-port" lang="en">hexagonal ports</Term> with optional <Term id="cargo-feature-flag" lang="en">Cargo feature flags</Term> enabling bundled SQLite persistence (`sqlite`) and a 6-tool stdio JSON-RPC 2.0 server (`mcp`).
 
 ---
 
@@ -74,7 +74,7 @@ Long-horizon assistants fail in two opposite ways when conversations branch:
   <text x="175" y="218" text-anchor="middle" fill="var(--muted)" font-size="11">Result: Thread amnesia + lost blockers</text>
 
   <rect x="378" y="10" width="334" height="240" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.8" />
-  <text x="545" y="36" text-anchor="middle" fill="var(--accent)" font-size="13.5" font-weight="700">bunyan-focus Structured Memory</text>
+  <text x="545" y="36" text-anchor="middle" fill="var(--accent)" font-size="13.5" font-weight="700">opensecond-focus Structured Memory</text>
   <rect x="394" y="52" width="302" height="44" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.3" />
   <text x="545" y="71" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">Focus Stack: Hotfix (Active) &gt; Release v2 (Paused)</text>
   <text x="545" y="88" text-anchor="middle" fill="var(--muted)" font-size="11">Pop completed Hotfix -&gt; Release v2 auto-resumes</text>
@@ -85,7 +85,7 @@ Long-horizon assistants fail in two opposite ways when conversations branch:
   <rect x="394" y="198" width="302" height="36" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
   <text x="545" y="220" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="600">MCKP keeps all live threads inside 260 tokens</text>
 </svg>
-<figcaption>Figure 1: Flat chronological windows forget paused goals and thrash on tangents; bunyan-focus isolates stack state, candidate promotion, and budget packing.</figcaption>
+<figcaption>Figure 1: Flat chronological windows forget paused goals and thrash on tangents; opensecond-focus isolates stack state, candidate promotion, and budget packing.</figcaption>
 </figure>
 
 ---
@@ -165,7 +165,7 @@ In `b01` (`Release v2` vs active `Hotfix Latency Bug`), when the noisy cross-men
 
 ## 3. ACT-R Working-Memory Salience & Spreading Activation
 
-To decide which frames deserve prompt budget later, `bunyan-focus` tracks each frame's <Term id="act-r-activation" lang="en">ACT-R activation</Term> (**Anderson & Lebiere, 1998**; **Anderson et al., 2004**):
+To decide which frames deserve prompt budget later, `opensecond-focus` tracks each frame's <Term id="act-r-activation" lang="en">ACT-R activation</Term> (**Anderson & Lebiere, 1998**; **Anderson et al., 2004**):
 
 - **Base-level activation ($B_i$):** Rehearsing or touching a frame adds a power-law trace $t^{-d}$ ($d = 0.5$), producing fast initial decay followed by durable long-tail memory.
 - **Spreading activation ($A_i = B_i + \sum_j W_j S_{ji}$):** Frames sitting on the focus stack share total attention $W = 1.0$ across `Dominance` ($w = 1.0$) and `Precedence` ($w = 0.8$) links, attenuated by the **fan effect** $S_{\max} - \ln(\text{fan}_j)$ so high-fan parents don't flood unrelated siblings.
@@ -216,7 +216,7 @@ A_i(t) = B_i(t) + \sum_{j \in \text{stack}} W_j S_{ji}, \qquad
 \text{norm}_i = \frac{1}{1 + \exp(-A_i / \tau)}
 $$
 
-Verified directly in `crates/bunyan-focus/tests/invariants.rs`:
+Verified directly in `crates/opensecond-focus/tests/invariants.rs`:
 - Single touch `100 s` ago ($d = 0.5$): $B_i = \ln(100^{-0.5}) = \ln(0.1) = \mathbf{-2.3026}$.
 - Dual touches (`100 s` and `3600 s` ago): $B_i = \ln(0.1 + 1/60) = \mathbf{-2.1484}$.
 - Fan attenuation (`S_max = 1.6`): `fan = 1` spreads **`1.600`**; `fan = 3` spreads $1.6 - \ln(3) = \mathbf{0.5014}$.
@@ -227,7 +227,7 @@ Verified directly in `crates/bunyan-focus/tests/invariants.rs`:
 
 ## 4. Dual Task DAG & Bottom-Up Weighted Rollup
 
-Conflating subtasks with blockers inside one graph creates broken plans. `bunyan-focus` separates two <Term id="dual-task-dag" lang="en">independent directed acyclic graphs (`DAG`s)</Term>:
+Conflating subtasks with blockers inside one graph creates broken plans. `opensecond-focus` separates two <Term id="dual-task-dag" lang="en">independent directed acyclic graphs (`DAG`s)</Term>:
 
 - **`Dominance` (`Parent -> Child`):** Decomposes parent initiatives into child sub-frames, validates acyclicity, and drives bottom-up <Term id="weighted-progress-rollup" lang="en">weighted progress rollup</Term> (excluding `Skipped` steps).
 - **`Precedence` (`Blocking -> Blocked`):** Connects steps or parent frames; unsatisfied parent blockers cascade down `Dominance` edges automatically so `ready_steps()` never leaks blocked child actions.
@@ -282,7 +282,7 @@ $$
 
 ## 5. MCKP 4-Tier Context Packing Under Strict Token Budgets
 
-Instead of flat chronological truncation—or binary all-or-nothing <Term id="knapsack-selection" lang="en">knapsack selection</Term>—`bunyan-focus` models prompt assembly as a <Term id="mckp-tier-packing" lang="en">Multiple-Choice Knapsack Problem (`MCKP`)</Term> (**Sinha & Zoltners, 1979**):
+Instead of flat chronological truncation—or binary all-or-nothing <Term id="knapsack-selection" lang="en">knapsack selection</Term>—`opensecond-focus` models prompt assembly as a <Term id="mckp-tier-packing" lang="en">Multiple-Choice Knapsack Problem (`MCKP`)</Term> (**Sinha & Zoltners, 1979**):
 
 - Every non-archived frame offers four monotonically richer tiers: **`Tier0Micro`** (1-line status + ready count), **`Tier1Summary`** (+ summary &amp; next step), **`Tier2Plan`** (+ step checklist &amp; constraints), and **`Tier3Deep`** (+ recent turns).
 - **Floor reservation pass:** Reserves `Tier1Summary` for the active top frame and `pinned` frames, plus `Tier0Micro` for suspended stack frames, before passing residual capacity $B_{\text{rem}}$ to exact dynamic programming.
@@ -341,7 +341,7 @@ $$
 k_i \ge k_i^{\text{floor}} \;\; (\forall i)
 $$
 
-| Adversarial Test (`tests/benchmark.rs`) | What Was Tested | `bunyan-focus` Result |
+| Adversarial Test (`tests/benchmark.rs`) | What Was Tested | `opensecond-focus` Result |
 | --- | --- | --- |
 | `b01` Noisy topic interleaving | `Hotfix` ↔ `Release v2` with shared cross-words | **`7 / 7` (`100%`)**, **`2`** stack switches only (beats static recency) |
 | `b02` Tangential offshoot flood | `5` single-turn tangents + `2` recurring threads | **`0%` stack pollution** from tangents; **`100%`** promotion of recurring threads |
@@ -355,13 +355,13 @@ $$
 
 ## 6. Cargo Features, MCP Tools & Honest Boundaries
 
-`bunyan-focus` exposes zero-I/O `default = []` (`serde` + `thiserror`), `sqlite` (`SqliteFocusStore` with WAL, foreign keys, and schema migrations), and `mcp` (`McpDispatcher` + `bunyan-focus-mcp` stdio server exposing `focus_create_frame`, `focus_route_turn`, `focus_transition`, `focus_update_dag`, `focus_pack_context`, `focus_inspect`).
+`opensecond-focus` exposes zero-I/O `default = []` (`serde` + `thiserror`), `sqlite` (`SqliteFocusStore` with WAL, foreign keys, and schema migrations), and `mcp` (`McpDispatcher` + `opensecond-focus-mcp` stdio server exposing `focus_create_frame`, `focus_route_turn`, `focus_transition`, `focus_update_dag`, `focus_pack_context`, `focus_inspect`).
 
 <details>
 <summary>Quick Rust usage snippet &amp; module reading order</summary>
 
 ```rust
-use bunyan_focus::{FocusEngine, FocusFrame, ScopeId, Timestamp, TurnRecord};
+use opensecond_focus::{FocusEngine, FocusFrame, ScopeId, Timestamp, TurnRecord};
 
 let scope = ScopeId::new("workspace");
 let t0 = Timestamp::from_ymd_hms(2026, 12, 6, 9, 0, 0);
@@ -380,7 +380,7 @@ let receipt = engine.route_turn(TurnRecord::new(
 let packed = engine.pack_context(220, t0.plus_mins(3))?;
 assert!(packed.used_tokens <= 220);
 # let _ = receipt;
-# Ok::<(), bunyan_focus::FocusError>(())
+# Ok::<(), opensecond_focus::FocusError>(())
 ```
 
 1. `src/frame.rs` — core IDs, frames, steps, dual edges, turns, candidates, events, snapshots.

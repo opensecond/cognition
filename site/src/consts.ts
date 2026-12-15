@@ -1,11 +1,11 @@
 export const SITE = {
-  title: 'Bunyan',
-  shortTitle: 'Bunyan',
-  arabicTitle: 'بُنيان',
+  title: 'OpenSecond Cognition',
+  shortTitle: 'OpenSecond Cognition',
+  arabicTitle: 'OpenSecond Cognition',
   description:
     'Modular research-grade Rust building blocks — built stone upon stone for a human to read, study, and compose.',
   author: 'aboudzein',
-  github: 'https://github.com/aboudzein/bunyan',
+  github: 'https://github.com/opensecond/cognition',
   blog: 'https://aboudzein.github.io',
   basePath: '',
 };

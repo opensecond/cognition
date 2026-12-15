@@ -3,7 +3,7 @@ en:
   short_intuition: "Scoring how salient each task frame is in working memory by combining power-law rehearsal decay `B_i` with fan-attenuated spreading from the active focus stack."
   real_life_example: "A child frame `Docs Refresh` linked to active `Release v2` receives `+0.544` spreading activation (`S_max - ln(fan)`), lifting it above forgotten background chores."
   full_explanation: |
-    Grounded in **Anderson & Lebiere (1998)** and **Anderson et al. (2004)** (`ACT-R` cognitive architecture), `bunyan-focus` computes working-memory salience `A_i` from two additive terms:
+    Grounded in **Anderson & Lebiere (1998)** and **Anderson et al. (2004)** (`ACT-R` cognitive architecture), `opensecond-focus` computes working-memory salience `A_i` from two additive terms:
 
     1. **Base-level activation `B_i(t) = ln(sum_k max(t - t_k, t_min)^(-d))`** captures power-law forgetting (`d = 0.5`): frequent and recent touches keep frames warm smoothly over hours.
     2. **Spreading activation `sum_j W_j * S_{ji}`** flows along `Dominance` and `Precedence` links from frames sitting on the focus stack, attenuated by the **fan effect** `S_max - ln(fan_j)` so wide trees never flood unrelated siblings.

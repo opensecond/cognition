@@ -5,7 +5,7 @@ en:
   full_explanation: |
     Silent last-write-wins is one of the sneakiest bugs in distributed systems and agent memory: two peers report contradictory states, and whichever HTTP request happens to arrive 5 milliseconds later erases the other without leaving a trace.
 
-    When two concurrent `Functional` claims clash with equal `Authority` (and without forward valid-time progression), `bunyan-revision` refuses to guess. Both claims transition to `ClaimStatus::Contested`, and the engine creates an explicit `ConflictRecord` listing all contenders until either `resolve_conflict` picks a winner, a higher-authority claim arrives, or one rival is retracted.
+    When two concurrent `Functional` claims clash with equal `Authority` (and without forward valid-time progression), `opensecond-revision` refuses to guess. Both claims transition to `ClaimStatus::Contested`, and the engine creates an explicit `ConflictRecord` listing all contenders until either `resolve_conflict` picks a winner, a higher-authority claim arrives, or one rival is retracted.
 
     Meanwhile, active-belief queries exclude contested claims so downstream callers never act on unverified half-truths, and any artifact that already depended on the incumbent receives a `Contested` invalidation notice.
 
@@ -16,9 +16,9 @@ ar:
   full_explanation: |
     قاعدة «آخر من يكتب يربح بصمت» (`last-write-wins`) من أكثر الأخطاء إزعاجًا في ذاكرة الوكلاء؛ لأن رسالة متأخرة بميلي ثانية واحدة تمسح معلومة مساوية لها في الموثوقية من دون أي تنبيه.
 
-    عندما تتصادم قيمتان متزامنتان في خانة تقبل قيمة واحدة (`Functional`) وبنفس رتبة المصدر (`Authority`)، يرفض `bunyan-revision` أن يخمّن: يحوّل الادعاءين إلى حالة `Contested` (تعارض مفتوح) وينشئ سجل `ConflictRecord` يجمع الخيارات المتنافسة حتى يحلّها الإنسان عبر `resolve_conflict`، أو يأتي مصدر أعلى رتبة، أو يُسحب أحد الخبرين.
+    عندما تتصادم قيمتان متزامنتان في خانة تقبل قيمة واحدة (`Functional`) وبنفس رتبة المصدر (`Authority`)، يرفض `opensecond-revision` أن يخمّن: يحوّل الادعاءين إلى حالة `Contested` (تعارض مفتوح) وينشئ سجل `ConflictRecord` يجمع الخيارات المتنافسة حتى يحلّها الإنسان عبر `resolve_conflict`، أو يأتي مصدر أعلى رتبة، أو يُسحب أحد الخبرين.
 
-    وفي `bunyan-compact`، أي عنصر حالته `Contested` لا يُحذف أبدًا؛ بل يأخذ وزنًا إضافيًا (`E = 1.2`) ويُثبّت في قائمة `open_conflicts` حتى يراه الوكيل ولا يبني قراره على معلومة مختلف عليها.
+    وفي `opensecond-compact`، أي عنصر حالته `Contested` لا يُحذف أبدًا؛ بل يأخذ وزنًا إضافيًا (`E = 1.2`) ويُثبّت في قائمة `open_conflicts` حتى يراه الوكيل ولا يبني قراره على معلومة مختلف عليها.
 
 related:
   - functional-slot

@@ -1,7 +1,7 @@
 en:
   title: "Sans-I/O Perception"
   short_intuition: "Separating prompt/grammar preparation (`prepare`) and strict output verification (`verify_and_finalize`) from network HTTP calls or local GPU model hosting."
-  real_life_example: "Your runtime sends `LiftRequest.gbnf_grammar` to a local `llama-server` (or mocks it with `ReplayModel` in CI), then passes the JSON string + token logprobs back into `engine.verify_and_finalize(...)` with zero I/O inside `bunyan-perceive`."
+  real_life_example: "Your runtime sends `LiftRequest.gbnf_grammar` to a local `llama-server` (or mocks it with `ReplayModel` in CI), then passes the JSON string + token logprobs back into `engine.verify_and_finalize(...)` with zero I/O inside `opensecond-perceive`."
   full_explanation: |
     Coupling core perception logic to an async runtime, HTTP client, or CUDA library makes deterministic testing painful and locks adopters into one inference server.
 

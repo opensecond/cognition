@@ -1,18 +1,18 @@
 ---
-title: "bunyan-scope: Space-Rooted Conversation Trees, Scope Cards & Boot Context"
-crateName: "bunyan-scope"
-description: "Inside bunyan-scope: a Space-rooted tree of flat Channels and bounded Threads and Tasks, 1,500-character Scope Cards, typed depends_on / informs / relates_to links, structural read rules, roll-up plans, and budgeted boot context."
+title: "opensecond-scope: Space-Rooted Conversation Trees, Scope Cards & Boot Context"
+crateName: "opensecond-scope"
+description: "Inside opensecond-scope: a Space-rooted tree of flat Channels and bounded Threads and Tasks, 1,500-character Scope Cards, typed depends_on / informs / relates_to links, structural read rules, roll-up plans, and budgeted boot context."
 date: 2026-12-15
 status: "live"
-repoPath: "crates/bunyan-scope"
+repoPath: "crates/opensecond-scope"
 lang: "en"
 ---
 
 import Term from '../../components/Term.astro';
 
-`bunyan-scope` is the eighth pillar in Bunyan. [`bunyan-focus`](../focus/) tracks which topic holds attention *inside* one conversation, and [`bunyan-compact`](../compact/) shrinks one conversation's history. `bunyan-scope` is the **map between conversations**: which conversation sits under which, what each one may read from the others, who hears about an outcome, and what a brand-new session needs to know on its first turn.
+`opensecond-scope` is the eighth pillar in OpenSecond Cognition. [`opensecond-focus`](../focus/) tracks which topic holds attention *inside* one conversation, and [`opensecond-compact`](../compact/) shrinks one conversation's history. `opensecond-scope` is the **map between conversations**: which conversation sits under which, what each one may read from the others, who hears about an outcome, and what a brand-new session needs to know on its first turn.
 
-Everything inside [`crates/bunyan-scope`](https://github.com/aboudzein/bunyan/tree/main/crates/bunyan-scope) is pure zero-I/O Rust: no filesystem, no network, no clock, no global state, and only `serde` and `thiserror` as dependencies. Unlike its siblings it has no `sqlite` or `mcp` feature: the tree is a view over rows the host already stores, so a second store would only drift from the first.
+Everything inside [`crates/opensecond-scope`](https://github.com/opensecond/cognition/tree/main/crates/opensecond-scope) is pure zero-I/O Rust: no filesystem, no network, no clock, no global state, and only `serde` and `thiserror` as dependencies. Unlike its siblings it has no `sqlite` or `mcp` feature: the tree is a view over rows the host already stores, so a second store would only drift from the first.
 
 ---
 
@@ -75,7 +75,7 @@ An assistant that lives in many conversations fails in one of two ways:
   <text x="175" y="226" text-anchor="middle" fill="var(--muted)" font-size="11">Every room inherits Main's context.</text>
 
   <rect x="378" y="10" width="334" height="240" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.8" />
-  <text x="545" y="36" text-anchor="middle" fill="var(--accent)" font-size="13.5" font-weight="700">bunyan-scope: rooted at Spaces</text>
+  <text x="545" y="36" text-anchor="middle" fill="var(--accent)" font-size="13.5" font-weight="700">opensecond-scope: rooted at Spaces</text>
   <rect x="392" y="52" width="196" height="30" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
   <text x="490" y="71" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="600">Space: personal (home: main)</text>
   <rect x="600" y="52" width="100" height="30" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -99,7 +99,7 @@ An assistant that lives in many conversations fails in one of two ways:
   <text x="650" y="157" text-anchor="middle" fill="var(--text)" font-size="10.5">Task release-notes</text>
   <text x="545" y="236" text-anchor="middle" fill="var(--muted)" font-size="11">Channels are flat; depth lives in Threads and Tasks.</text>
 </svg>
-<figcaption>Figure 1: A single forced root leaves no room for a second Space; bunyan-scope roots the tree at Spaces, keeps Channels flat, and puts depth in bounded Scopes.</figcaption>
+<figcaption>Figure 1: A single forced root leaves no room for a second Space; opensecond-scope roots the tree at Spaces, keeps Channels flat, and puts depth in bounded Scopes.</figcaption>
 </figure>
 
 ---
@@ -242,7 +242,7 @@ When a bounded Scope finishes, blocks, asks or moves a plan step, it sends a sho
 - `informs_recipients`: every Scope the source `informs`, except the source and the parent;
 - `link_recipients`: every Scope that `depends_on` the source plus every Scope it `informs`, except the source and the parent.
 
-Both lists are sorted and have no repeats. This is the status roll-up of a work breakdown structure with the sideways edges of a dependency graph added (compare the <Term id="weighted-progress-rollup" lang="en">weighted progress roll-up</Term> in `bunyan-focus`, which rolls up *how far*, not *who hears*).
+Both lists are sorted and have no repeats. This is the status roll-up of a work breakdown structure with the sideways edges of a dependency graph added (compare the <Term id="weighted-progress-rollup" lang="en">weighted progress roll-up</Term> in `opensecond-focus`, which rolls up *how far*, not *who hears*).
 
 ---
 
@@ -260,7 +260,7 @@ flowchart TD
   F --> G["6. Recent messages: newest max_recents, shown oldest first"]
 ```
 
-It is a greedy fill by priority class, not an optimal knapsack (contrast <Term id="knapsack-selection" lang="en">knapsack selection</Term> in `bunyan-compact`): a Card higher in the order is always worth more than anything below it, so the greedy order is the right one, and it is deterministic. Cards are clipped with `...` when they do not fit; message lines and linked Cards are kept whole or left out, because half a message misleads more than a missing one.
+It is a greedy fill by priority class, not an optimal knapsack (contrast <Term id="knapsack-selection" lang="en">knapsack selection</Term> in `opensecond-compact`): a Card higher in the order is always worth more than anything below it, so the greedy order is the right one, and it is deterministic. Cards are clipped with `...` when they do not fit; message lines and linked Cards are kept whole or left out, because half a message misleads more than a missing one.
 
 `Budget::default()` is `8,000` characters, `8` linked Cards, an `8`-line anchor chain and `20` recent messages. `Budget::boot()` is the same with `max_recents = 0`: a session's **first turn** carries the Cards but not recent messages, because the session's transcript follows. Determinism matters here: a provider's prompt cache is a prefix cache, so the same Scope state must give the same bytes, or every restart pays for the whole prompt again (see <Term id="prefix-stability" lang="en">prefix stability</Term>).
 
@@ -293,7 +293,7 @@ Linked scopes:
 ## 8. Adapting It to a Host
 
 ```rust
-use bunyan_scope::{Budget, LinkKind, Lifetime, Parent, ScopeNode, ScopeTree};
+use opensecond_scope::{Budget, LinkKind, Lifetime, Parent, ScopeNode, ScopeTree};
 
 let tree: ScopeTree<&str, u32> = ScopeTree::with_homes(
     [
@@ -331,8 +331,8 @@ assert_eq!(Budget::boot().max_recents, 0);
 4. **Characters approximate tokens.** One character is not one token, and the ratio differs by script. Hosts with a tight token limit should set `max_chars` from a measured ratio for their languages.
 5. **Greedy packing can leave space unused.** A long linked Card that does not fit is named, not clipped, even if a shorter one after it would have fit in part.
 
-Ready to inspect the code? Follow the numbered tour inside [`crates/bunyan-scope/src/lib.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-scope/src/lib.rs), read [`CONCEPTS.md`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-scope/docs/CONCEPTS.md), or run the walkthrough:
+Ready to inspect the code? Follow the numbered tour inside [`crates/opensecond-scope/src/lib.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-scope/src/lib.rs), read [`CONCEPTS.md`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-scope/docs/CONCEPTS.md), or run the walkthrough:
 
 ```bash
-cargo run -p bunyan-scope --example walkthrough
+cargo run -p opensecond-scope --example walkthrough
 ```

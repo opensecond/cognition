@@ -7,7 +7,7 @@ en:
 
     `Cost(C) = sum_{w > 0, cut} w + sum_{w < 0, joined} |w|`.
 
-    Unlike k-means, callers never specify `k` entities in advance—clusters emerge, merge, and split naturally inside `bunyan-ground`'s `AliasGraph` as evidence grows.
+    Unlike k-means, callers never specify `k` entities in advance—clusters emerge, merge, and split naturally inside `opensecond-ground`'s `AliasGraph` as evidence grows.
 
 ar:
   title: "التجميع الترابطي الموقّع (Correlation Clustering)"
@@ -18,7 +18,7 @@ ar:
 
     `Cost(C)`: مجموع الأوزان الموجبة المقطوعة + القيمة المطلقة للأوزان السالبة المدموجة.
 
-    على عكس طرق التجميع التقليدية التي تجبرك على تخمين عدد المجموعات `k` من البداية، ينمو عدد الكيانات ويتوسع أو ينقسم تلقائيًا في `AliasGraph` داخل `bunyan-ground` مع كل إشارة جديدة.
+    على عكس طرق التجميع التقليدية التي تجبرك على تخمين عدد المجموعات `k` من البداية، ينمو عدد الكيانات ويتوسع أو ينقسم تلقائيًا في `AliasGraph` داخل `opensecond-ground` مع كل إشارة جديدة.
 
 related:
   - must-link-cannot-link

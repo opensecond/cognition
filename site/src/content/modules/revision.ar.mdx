@@ -1,24 +1,24 @@
 ---
-title: "bunyan-revision: تحديث الحقائق ثنائي الزمن وتتبع الاعتمادية (Doyle TMS)"
-crateName: "bunyan-revision"
-description: "شرح مبسّط لحزمة bunyan-revision: عنوان المعلومة الموحّد، النموذج ثنائي الزمن، قواعد AGM ووزن المصدر، تتبع الاعتمادية Doyle TMS، وإضافات SQLite وMCP."
+title: "opensecond-revision: تحديث الحقائق ثنائي الزمن وتتبع الاعتمادية (Doyle TMS)"
+crateName: "opensecond-revision"
+description: "شرح مبسّط لحزمة opensecond-revision: عنوان المعلومة الموحّد، النموذج ثنائي الزمن، قواعد AGM ووزن المصدر، تتبع الاعتمادية Doyle TMS، وإضافات SQLite وMCP."
 date: 2026-12-05
 status: "live"
-repoPath: "crates/bunyan-revision"
+repoPath: "crates/opensecond-revision"
 lang: "ar"
 ---
 
 import Term from '../../components/Term.astro';
 
-`bunyan-revision` هي الركن الثاني في «بُنيان». وبينما تعالج الحزمة الأولى [`bunyan-mnemonic`](../../mnemonic/) **الذاكرة البشرية** التي تقوى عند تذكّرها قرب وقت النسيان، تدير `bunyan-revision` **الحقائق المتغيّرة** في البرامج والوكلاء الذكيين: حيث تتبدّل المعلومات مع الوقت، وتتصادم الشائعات الضعيفة مع الأدلة الموثّقة، وتصبح المهام والملفّات المبنية على معلومة قديمة غير صالحة بصمت ما لم ينبّهها أحد.
+`opensecond-revision` هي الركن الثاني في «OpenSecond Cognition». وبينما تعالج الحزمة الأولى [`opensecond-mnemonic`](../../mnemonic/) **الذاكرة البشرية** التي تقوى عند تذكّرها قرب وقت النسيان، تدير `opensecond-revision` **الحقائق المتغيّرة** في البرامج والوكلاء الذكيين: حيث تتبدّل المعلومات مع الوقت، وتتصادم الشائعات الضعيفة مع الأدلة الموثّقة، وتصبح المهام والملفّات المبنية على معلومة قديمة غير صالحة بصمت ما لم ينبّهها أحد.
 
-كل ما داخل [`crates/bunyan-revision`](https://github.com/aboudzein/bunyan/tree/main/crates/bunyan-revision) مبني كنواة Rust نقية من غير ملفات أو شبكة (`default = []`: البناء الافتراضي الخالص)، مع <Term id="cargo-feature-flag" lang="ar">خيارات التفعيل الاختيارية في Cargo</Term> لإضافة التخزين الدائم عبر `SQLite` (قاعدة بيانات محلية في ملف واحد) عبر `sqlite` وخادم `MCP` (بروتوكول ربط الأدوات بالوكلاء عبر `stdio JSON-RPC 2.0`) عبر `mcp`.
+كل ما داخل [`crates/opensecond-revision`](https://github.com/opensecond/cognition/tree/main/crates/opensecond-revision) مبني كنواة Rust نقية من غير ملفات أو شبكة (`default = []`: البناء الافتراضي الخالص)، مع <Term id="cargo-feature-flag" lang="ar">خيارات التفعيل الاختيارية في Cargo</Term> لإضافة التخزين الدائم عبر `SQLite` (قاعدة بيانات محلية في ملف واحد) عبر `sqlite` وخادم `MCP` (بروتوكول ربط الأدوات بالوكلاء عبر `stdio JSON-RPC 2.0`) عبر `mcp`.
 
 ---
 
 ## قبل النظرية: مثال من الواقع (المدخل ← ماذا يحدث ← المخرج)
 
-تخيّل أن فريقك يستخدم `bunyan-revision` لمتابعة أحدث إصدار للتطبيق وقائمة المهام المربوطة به.
+تخيّل أن فريقك يستخدم `opensecond-revision` لمتابعة أحدث إصدار للتطبيق وقائمة المهام المربوطة به.
 
 <div class="example-box">
 
@@ -43,7 +43,7 @@ import Term from '../../components/Term.astro';
 
 </div>
 
-**وماذا لو اختلف زميلان غير موثّقَين بدل ذلك؟** تخيّل أن زميلًا كتب أن موعد النشر هو `"الجمعة"` وكتب آخر في نفس الوقت ونفس درجة الثقة أنه `"الثلاثاء"`. بدل أن يفوز آخر من أرسل الرسالة بصمت، يضع `bunyan-revision` الخبرين معًا في حالة <Term id="contested-conflict" lang="ar">تعارض مفتوح (`Contested`)</Term> داخل سجل نزاع صريح حتى يأتي دليل أقوى أو يحسمه الإنسان.
+**وماذا لو اختلف زميلان غير موثّقَين بدل ذلك؟** تخيّل أن زميلًا كتب أن موعد النشر هو `"الجمعة"` وكتب آخر في نفس الوقت ونفس درجة الثقة أنه `"الثلاثاء"`. بدل أن يفوز آخر من أرسل الرسالة بصمت، يضع `opensecond-revision` الخبرين معًا في حالة <Term id="contested-conflict" lang="ar">تعارض مفتوح (`Contested`)</Term> داخل سجل نزاع صريح حتى يأتي دليل أقوى أو يحسمه الإنسان.
 
 ---
 
@@ -61,7 +61,7 @@ flowchart TD
   ST["6. store.rs — RevisionStore Port & InMemoryRevisionStore"]
   E["7. engine.rs — RevisionEngine -> Structured RevisionReceipt"]
   SQL["sqlite feature — SqliteRevisionStore (WAL, FKs, schema_migrations, Outbox)"]
-  MCP["mcp feature — bunyan-revision-mcp (stdio JSON-RPC 2.0, 6 tools)"]
+  MCP["mcp feature — opensecond-revision-mcp (stdio JSON-RPC 2.0, 6 tools)"]
 
   S --> C
   C --> R
@@ -75,13 +75,13 @@ flowchart TD
   E -.-> MCP
 ```
 
-كل تعديل في الحالة يمر عبر [`RevisionEngine`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-revision/src/engine.rs)، الذي يجمع تحديث الحقائق مع إشعارات [`InvalidationEvent`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-revision/src/tms.rs) الجاهزة لأنماط <Term id="transactional-outbox" lang="ar">جدول التنبيهات المحفوظ مع البيانات (`Transactional Outbox`)</Term> داخل إيصال واحد `RevisionReceipt` (إيصال التحديث).
+كل تعديل في الحالة يمر عبر [`RevisionEngine`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-revision/src/engine.rs)، الذي يجمع تحديث الحقائق مع إشعارات [`InvalidationEvent`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-revision/src/tms.rs) الجاهزة لأنماط <Term id="transactional-outbox" lang="ar">جدول التنبيهات المحفوظ مع البيانات (`Transactional Outbox`)</Term> داخل إيصال واحد `RevisionReceipt` (إيصال التحديث).
 
 ---
 
 ## 1. عنوان المعلومة الموحّد وخانة القيمة الواحدة أم المتعدّدة
 
-قبل أن يكتشف المحرك وجود تناقض، لا بد أن يتحدث التصريحان عن **نفس السؤال بالضبط**. يجمع [`SlotKey`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-revision/src/slot.rs) (<Term id="canonical-claim-slot" lang="ar">عنوان المعلومة الموحّد</Term>) ثلاثة معرّفات مع قاعدة التكرار `Cardinality` (هل تقبل قيمة واحدة أم عدة قيم):
+قبل أن يكتشف المحرك وجود تناقض، لا بد أن يتحدث التصريحان عن **نفس السؤال بالضبط**. يجمع [`SlotKey`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-revision/src/slot.rs) (<Term id="canonical-claim-slot" lang="ar">عنوان المعلومة الموحّد</Term>) ثلاثة معرّفات مع قاعدة التكرار `Cardinality` (هل تقبل قيمة واحدة أم عدة قيم):
 
 $$
 \text{Slot} = (\text{ScopeId},\; \text{EntityKey},\; \text{AttributeKey},\; \text{Cardinality})
@@ -94,10 +94,10 @@ $$
 <details>
 <summary>مثال عملي بالأرقام (خطوة بخطوة)</summary>
 
-تخيّل ثلاث إشارات تصل في النطاق `"release-ops"` للكيان `"repo:bunyan"`:
+تخيّل ثلاث إشارات تصل في النطاق `"release-ops"` للكيان `"repo:cognition"`:
 
-1. الخبر `c1` يستهدف الخانة الأحادية `("release-ops", "repo:bunyan", "latest_release")` بالقيمة `"v0.9.0"`.
-2. الخبر `t1` يستهدف خانة القيم المتعدّدة `("release-ops", "repo:bunyan", "supported_targets")` بالقيمة `"x86_64-unknown-linux-gnu"`.
+1. الخبر `c1` يستهدف الخانة الأحادية `("release-ops", "repo:cognition", "latest_release")` بالقيمة `"v0.9.0"`.
+2. الخبر `t1` يستهدف خانة القيم المتعدّدة `("release-ops", "repo:cognition", "supported_targets")` بالقيمة `"x86_64-unknown-linux-gnu"`.
 3. الخبر `t2` يستهدف نفس خانة `supported_targets` بالقيمة `"aarch64-apple-darwin"`.
 
 النتيجة:
@@ -110,12 +110,12 @@ $$
 <details>
 <summary>جرّب بنفسك</summary>
 
-افترض أن الخدمة A تكتب `(scope="prod", entity="bunyan", attribute="version", value="0.10.0")` بينما تكتب الخدمة B `(scope="prod", entity="repo:bunyan", attribute="latest_release", value="0.9.0")`. كلتا الخانتين من نوع `Functional`. هل سيكتشف `bunyan-revision` تعارضًا بينهما؟
+افترض أن الخدمة A تكتب `(scope="prod", entity="cognition", attribute="version", value="0.10.0")` بينما تكتب الخدمة B `(scope="prod", entity="repo:cognition", attribute="latest_release", value="0.9.0")`. كلتا الخانتين من نوع `Functional`. هل سيكتشف `opensecond-revision` تعارضًا بينهما؟
 
 <details>
 <summary>اكشف الإجابة والشرح</summary>
 
-**لا.** زوج `(entity, attribute)` مختلف في الحالتين (`"bunyan.version"` مقابل `"repo:bunyan.latest_release"`), لذا يذهب كل خبر إلى `SlotKey` مستقل. المحرك يكتشف التناقض *داخل نفس العنوان الموحّد فقط*—ولذلك يجب توحيد الأسماء المتشابهة قبل إدخالها للمحرك.
+**لا.** زوج `(entity, attribute)` مختلف في الحالتين (`"cognition.version"` مقابل `"repo:cognition.latest_release"`), لذا يذهب كل خبر إلى `SlotKey` مستقل. المحرك يكتشف التناقض *داخل نفس العنوان الموحّد فقط*—ولذلك يجب توحيد الأسماء المتشابهة قبل إدخالها للمحرك.
 
 </details>
 
@@ -125,7 +125,7 @@ $$
 
 ## 2. الزمن الثنائي (`Valid Time` × `Transaction Time`)
 
-استنادًا إلى أعمال **ريتشارد سنودغراس** (1995/1999) ومعماريات الذاكرة الزمنية مثل **Zep / Graphiti** (2025)، يستخدم كل [`Claim`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-revision/src/claim.rs) <Term id="bitemporal" lang="ar">نموذجًا ثنائي الزمن (`Bi-Temporal Model`)</Term> بفترات نصف مفتوحة على محورين مستقلين: <Term id="valid-time" lang="ar">وقت الصلاحية في الواقع (`Valid Time`)</Term> ($t_v$: متى كان الخبر صحيحًا فعليًا) و<Term id="transaction-time" lang="ar">وقت التسجيل في النظام (`Transaction Time`)</Term> ($t_x$: متى سمعه النظام أو استبدله):
+استنادًا إلى أعمال **ريتشارد سنودغراس** (1995/1999) ومعماريات الذاكرة الزمنية مثل **Zep / Graphiti** (2025)، يستخدم كل [`Claim`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-revision/src/claim.rs) <Term id="bitemporal" lang="ar">نموذجًا ثنائي الزمن (`Bi-Temporal Model`)</Term> بفترات نصف مفتوحة على محورين مستقلين: <Term id="valid-time" lang="ar">وقت الصلاحية في الواقع (`Valid Time`)</Term> ($t_v$: متى كان الخبر صحيحًا فعليًا) و<Term id="transaction-time" lang="ar">وقت التسجيل في النظام (`Transaction Time`)</Term> ($t_x$: متى سمعه النظام أو استبدله):
 
 $$
 \text{Believed}(c, t_v, t_x) \iff r_{\text{at}}(c) \le t_x \;\land\;
@@ -150,7 +150,7 @@ flowchart LR
   end
 ```
 
-بفضل هذا التصميم يوفّر [`src/query.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-revision/src/query.rs) ثلاثة استعلامات زمنية دقيقة:
+بفضل هذا التصميم يوفّر [`src/query.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-revision/src/query.rs) ثلاثة استعلامات زمنية دقيقة:
 
 | الاستعلام | السؤال الذي يجيب عنه | الحالات التي يشملها |
 | --- | --- | --- |
@@ -161,7 +161,7 @@ flowchart LR
 <details>
 <summary>مثال عملي بالأرقام (خطوة بخطوة)</summary>
 
-تتبّع حدثين على الخانة الأحادية `("article-ex", "repo:bunyan", "latest_release")`:
+تتبّع حدثين على الخانة الأحادية `("article-ex", "repo:cognition", "latest_release")`:
 
 1. عند `2026-12-01T09:00:00Z` (`t0`), نسجّل `c1 = "v0.9.0"` (`valid_from = t0`, `recorded_at = t0`, `asserted_valid_until = None`).
 2. عند `2026-12-01T10:00:00Z` (`t1`), نؤكد `c1` بثقة `0.60` لترتفع الثقة إلى `0.88`.
@@ -173,7 +173,7 @@ flowchart LR
 - `as_of_valid_time(scope, valid_at = 2026-12-03T15:00:00Z)`: الفترة نصف المفتوحة `[t0, t3)` تستبعد لحظة `t3` من `c1` وتشمل `[t3, inf)` في `c4` ← يعيد **`"v0.10.0"`**.
 - `as_of_bitemporal(scope, valid_at = 2026-12-04T00:00:00Z, recorded_at = 2026-12-04T00:00:00Z)`: يعيد **`"v0.10.0"`** (`conf = 0.99`).
 
-*(مُتحقَّق برمجيًا في [`tests/invariants.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-revision/tests/invariants.rs).)*
+*(مُتحقَّق برمجيًا في [`tests/invariants.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-revision/tests/invariants.rs).)*
 
 </details>
 
@@ -239,7 +239,7 @@ stateDiagram-v2
 <details>
 <summary>مثال عملي بالأرقام (خطوة بخطوة)</summary>
 
-تتبّع أربعة أحداث على الخانة الأحادية `("article-ex", "repo:bunyan", "latest_release")`:
+تتبّع أربعة أحداث على الخانة الأحادية `("article-ex", "repo:cognition", "latest_release")`:
 
 1. `c1 = "v0.9.0"` (`Observed`، `conf = 0.70`) عند `09:00` ← **`Expanded`** (معلومة جديدة).
 2. `c2 = "v0.9.0"` (`Observed`، `conf = 0.60`) عند `10:00` ← **`Reinforced`** (تأكيد): تندمج الثقة إلى $1 - (1 - 0.70)(1 - 0.60) = 1 - 0.12 = 0.88$.
@@ -266,7 +266,7 @@ stateDiagram-v2
 
 ## 4. تتبع الاعتمادية (`Doyle TMS`) وجدول التنبيهات (`Transactional Outbox`)
 
-تغيير حقيقة من غير تنبيه المخرجات المبنية عليها يترك أخطاء صامتة في الخلفية. واتباعًا لنموذج **<Term id="doyle-tms" lang="ar">تتبّع الاعتمادية لجون دويل (`Doyle TMS`)</Term>** (1979)، تسجّل المهام والملفات والذاكرة المخبّأة روابط [`Dependency`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-revision/src/claim.rs) تشير إلى الحقائق التي تعتمد عليها (`depends_on`) أو إلى مخرجات تسبقها (`depends_on_dependents`):
+تغيير حقيقة من غير تنبيه المخرجات المبنية عليها يترك أخطاء صامتة في الخلفية. واتباعًا لنموذج **<Term id="doyle-tms" lang="ar">تتبّع الاعتمادية لجون دويل (`Doyle TMS`)</Term>** (1979)، تسجّل المهام والملفات والذاكرة المخبّأة روابط [`Dependency`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-revision/src/claim.rs) تشير إلى الحقائق التي تعتمد عليها (`depends_on`) أو إلى مخرجات تسبقها (`depends_on_dependents`):
 
 $$
 \text{Stale}(d) \iff \exists c \in \text{Ancestors}(d) : \text{status}(c) \neq \text{Active}
@@ -274,7 +274,7 @@ $$
 
 (أي تصبح المهمة $d$ قديمة `Stale` إذا تغيّر أي أصل $c$ في سلسلتها عن حالة `Active`).
 
-ومتى ما خرج أي ادعاء عن حالة `Active`، تفحص الدالة [`cascade_invalidations`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-revision/src/tms.rs) السلسلة خطوة بخطوة بطريقة `BFS` (بحث بالعرض بدون دوران لا نهائي حتى لو تشابكت الروابط)، وتُنتج إشعارات <Term id="invalidation-event" lang="ar">`InvalidationEvent`</Term> جاهزة لنمط <Term id="transactional-outbox" lang="ar">`Transactional Outbox`</Term> (جدول تنبيهات يُحفظ داخل نفس معاملة القاعدة) بمعرّف ثابت مشتق من `(scope, dependent, claim, reason, at, superseded_by)`:
+ومتى ما خرج أي ادعاء عن حالة `Active`، تفحص الدالة [`cascade_invalidations`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-revision/src/tms.rs) السلسلة خطوة بخطوة بطريقة `BFS` (بحث بالعرض بدون دوران لا نهائي حتى لو تشابكت الروابط)، وتُنتج إشعارات <Term id="invalidation-event" lang="ar">`InvalidationEvent`</Term> جاهزة لنمط <Term id="transactional-outbox" lang="ar">`Transactional Outbox`</Term> (جدول تنبيهات يُحفظ داخل نفس معاملة القاعدة) بمعرّف ثابت مشتق من `(scope, dependent, claim, reason, at, superseded_by)`:
 
 ```mermaid
 flowchart LR
@@ -299,7 +299,7 @@ flowchart LR
 <details>
 <summary>جرّب بنفسك</summary>
 
-لماذا يخزّن `bunyan-revision` إشعارات `invalidation_events` كصفوف **`Transactional Outbox`** داخل نفس معاملة القاعدة (`RevisionReceipt` + جدول `SQLite` `invalidation_events`) بدل إطلاق `Webhooks` (نداءات شبكية خارجية) أو حذف ملفات التطبيق مباشرة داخل `RevisionEngine`؟
+لماذا يخزّن `opensecond-revision` إشعارات `invalidation_events` كصفوف **`Transactional Outbox`** داخل نفس معاملة القاعدة (`RevisionReceipt` + جدول `SQLite` `invalidation_events`) بدل إطلاق `Webhooks` (نداءات شبكية خارجية) أو حذف ملفات التطبيق مباشرة داخل `RevisionEngine`؟
 
 <details>
 <summary>اكشف الإجابة والشرح</summary>
@@ -314,17 +314,17 @@ flowchart LR
 
 ## 5. محاكاة كاملة قابلة للتشغيل لدورة حياة الإصدار
 
-شغّل المحاكاة المضمّنة (`crates/bunyan-revision/examples/walkthrough.rs`) لتشاهد تفاعل كل هذه الآليات معًا:
+شغّل المحاكاة المضمّنة (`crates/opensecond-revision/examples/walkthrough.rs`) لتشاهد تفاعل كل هذه الآليات معًا:
 
 ```bash
-cargo run -p bunyan-revision --example walkthrough
+cargo run -p opensecond-revision --example walkthrough
 ```
 
 المخرج الفعلي:
 
 ```text
 ========================================================================
-  bunyan-revision :: Software Release Belief Revision Walkthrough
+  opensecond-revision :: Software Release Belief Revision Walkthrough
 ========================================================================
 
 [Mon 09:00] Assert c-v09 (v0.9.0, Observed, conf=0.70) -> Expanded { claim_id: ClaimId("c-v09") }
@@ -342,12 +342,12 @@ cargo run -p bunyan-revision --example walkthrough
 
 Bi-Temporal Replay Summary:
   1) What system believed on Tue 12:00 about Tue 12:00 (as_of_bitemporal):
-     - repo:bunyan.latest_release = v0.9.0 (conf=0.88, auth=observed)
+     - repo:cognition.latest_release = v0.9.0 (conf=0.88, auth=observed)
   2) What held on Tue 12:00 given Friday knowledge (as_of_valid_time):
-     - repo:bunyan.latest_release = v0.9.0 (valid=[2026-12-01T09:00:00Z, 2026-12-03T15:00:00Z))
+     - repo:cognition.latest_release = v0.9.0 (valid=[2026-12-01T09:00:00Z, 2026-12-03T15:00:00Z))
   3) Current active beliefs on Fri 16:00 (active_beliefs):
      - mirror:eu.published_tag = v0.10.0 (conf=0.99, auth=authoritative)
-     - repo:bunyan.latest_release = v0.10.0 (conf=0.92, auth=observed)
+     - repo:cognition.latest_release = v0.10.0 (conf=0.92, auth=observed)
 
   4) Current stale dependents awaiting repair:
      - MirrorCacheWarm(eu-v10-rc2) (cache): 1 stale premise(s)
@@ -359,13 +359,13 @@ Bi-Temporal Replay Summary:
 
 ## 6. قاعدة SQLite، وخادم MCP، وإضافة الوكيل
 
-على نهج «بُنيان» (مجلد واحد متكامل لكل ركن)، تسكن كل محوّلات التخزين والبروتوكولات داخل `crates/bunyan-revision/` خلف <Term id="cargo-feature-flag" lang="ar">خيارات التفعيل في Cargo</Term> ومربوطة عبر <Term id="hexagonal-port" lang="ar">واجهة الفصل `RevisionStore`</Term>:
+على نهج «OpenSecond Cognition» (مجلد واحد متكامل لكل ركن)، تسكن كل محوّلات التخزين والبروتوكولات داخل `crates/opensecond-revision/` خلف <Term id="cargo-feature-flag" lang="ar">خيارات التفعيل في Cargo</Term> ومربوطة عبر <Term id="hexagonal-port" lang="ar">واجهة الفصل `RevisionStore`</Term>:
 
 | خيار التفعيل | المحتوى | الاعتماديات الخارجية |
 | --- | --- | --- |
 | `default = []` | النواة الخالصة + `InMemoryRevisionStore` (في الذاكرة) | `serde` (التسلسل) و`thiserror` (الأخطاء) فقط |
 | `sqlite` | `SqliteRevisionStore` (`src/sqlite.rs`): وضع `WAL` (كتابة سريعة وآمنة)، مفاتيح أجنبية `FKs`، `schema_migrations`, وجدول Outbox `invalidation_events` | `rusqlite` (`bundled`)، `serde_json` |
-| `mcp` | `sqlite` + خادم `bunyan-revision-mcp` عبر `stdio JSON-RPC 2.0` (`--db`، `--scope`، 6 أدوات) + إضافة الوكيل ([`plugin/`](https://github.com/aboudzein/bunyan/tree/main/crates/bunyan-revision/plugin)) | نفس اعتماديات `sqlite` |
+| `mcp` | `sqlite` + خادم `opensecond-revision-mcp` عبر `stdio JSON-RPC 2.0` (`--db`، `--scope`، 6 أدوات) + إضافة الوكيل ([`plugin/`](https://github.com/opensecond/cognition/tree/main/crates/opensecond-revision/plugin)) | نفس اعتماديات `sqlite` |
 
 أدوات `MCP` المتاحة: `revision_assert_claim`، و`revision_retract_claim`، و`revision_register_dependency`، و`revision_resolve_conflict`، و`revision_query_beliefs`، و`revision_stale_dependents`.
 
@@ -373,7 +373,7 @@ Bi-Temporal Replay Summary:
 
 ## 7. النظرية الثابتة مقابل الاختيارات الهندسية — ومتى ينكسر النموذج؟
 
-يفصل كل ركن في «بُنيان» بين البراهين العلمية والاختيارات الهندسية وحدود النموذج:
+يفصل كل ركن في «OpenSecond Cognition» بين البراهين العلمية والاختيارات الهندسية وحدود النموذج:
 
 - **النظرية الثابتة:** قواعد `AGM` (1985)، ووزن المصدر (1988)، والمراجعة التي تفحص وزن المصدر أولًا (هانسون 1999)، وتتبع الاعتمادية `Doyle TMS` (1979)، والنموذج ثنائي الزمن لسنودغراس (1995/1999).
 - **اختيارات هندسية:**
@@ -392,15 +392,15 @@ Bi-Temporal Replay Summary:
 
 | الترتيب | الوحدة | ما الذي تبحث عنه |
 | --- | --- | --- |
-| 1 | [`src/slot.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-revision/src/slot.rs) | `ScopeId`، `EntityKey`، `AttributeKey`، `Cardinality`، `SlotKey`، وتوقيت `UTC` `Timestamp` |
-| 2 | [`src/claim.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-revision/src/claim.rs) | بنية `Claim` ثنائية الزمن، رتب `Authority`، `ConflictRecord`، و`Dependency` |
-| 3 | [`src/revise.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-revision/src/revise.rs) | تحديث `AGM` الخالص، `Noisy-OR`، السحب، انتهاء الصلاحية، وحسم التعارض |
-| 4 | [`src/tms.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-revision/src/tms.rs) | تتبّع `Doyle TMS` الآمن من الحلقات وإشعارات `InvalidationEvent` |
-| 5 | [`src/query.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-revision/src/query.rs) | `active_beliefs`، `as_of_valid_time`، `as_of_bitemporal`، و`stale_dependents` |
-| 6 | [`src/store.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-revision/src/store.rs) | واجهة الفصل `RevisionStore` والتخزين في الذاكرة `InMemoryRevisionStore` |
-| 7 | [`src/engine.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-revision/src/engine.rs) | الواجهة الجامعة `RevisionEngine<S>` وإيصال `RevisionReceipt` |
-| — | [`src/sqlite.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-revision/src/sqlite.rs) | مخزن `SqliteRevisionStore` (وضع `WAL`، المفاتيح الأجنبية، وجدول `Outbox`) |
-| — | [`src/bin/bunyan-revision-mcp.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-revision/src/bin/bunyan-revision-mcp.rs) | خادم `stdio JSON-RPC 2.0 MCP` (`6` أدوات) |
-| — | [`docs/CONCEPTS.md`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-revision/docs/CONCEPTS.md) | المراجع العلمية، التقديرات الهندسية، وحدود النموذج |
-| — | [`docs/ADR-0001`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-revision/docs/ADR-0001-revision-architecture.md) | وثيقة القرار المعماري والمفاضلات |
-| — | [`tests/invariants.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-revision/tests/invariants.rs) | اختبارات الثوابت الرياضية والأمثلة الرقمية المذكورة هنا |
+| 1 | [`src/slot.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-revision/src/slot.rs) | `ScopeId`، `EntityKey`، `AttributeKey`، `Cardinality`، `SlotKey`، وتوقيت `UTC` `Timestamp` |
+| 2 | [`src/claim.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-revision/src/claim.rs) | بنية `Claim` ثنائية الزمن، رتب `Authority`، `ConflictRecord`، و`Dependency` |
+| 3 | [`src/revise.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-revision/src/revise.rs) | تحديث `AGM` الخالص، `Noisy-OR`، السحب، انتهاء الصلاحية، وحسم التعارض |
+| 4 | [`src/tms.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-revision/src/tms.rs) | تتبّع `Doyle TMS` الآمن من الحلقات وإشعارات `InvalidationEvent` |
+| 5 | [`src/query.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-revision/src/query.rs) | `active_beliefs`، `as_of_valid_time`، `as_of_bitemporal`، و`stale_dependents` |
+| 6 | [`src/store.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-revision/src/store.rs) | واجهة الفصل `RevisionStore` والتخزين في الذاكرة `InMemoryRevisionStore` |
+| 7 | [`src/engine.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-revision/src/engine.rs) | الواجهة الجامعة `RevisionEngine<S>` وإيصال `RevisionReceipt` |
+| — | [`src/sqlite.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-revision/src/sqlite.rs) | مخزن `SqliteRevisionStore` (وضع `WAL`، المفاتيح الأجنبية، وجدول `Outbox`) |
+| — | [`src/bin/opensecond-revision-mcp.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-revision/src/bin/opensecond-revision-mcp.rs) | خادم `stdio JSON-RPC 2.0 MCP` (`6` أدوات) |
+| — | [`docs/CONCEPTS.md`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-revision/docs/CONCEPTS.md) | المراجع العلمية، التقديرات الهندسية، وحدود النموذج |
+| — | [`docs/ADR-0001`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-revision/docs/ADR-0001-revision-architecture.md) | وثيقة القرار المعماري والمفاضلات |
+| — | [`tests/invariants.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-revision/tests/invariants.rs) | اختبارات الثوابت الرياضية والأمثلة الرقمية المذكورة هنا |

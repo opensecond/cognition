@@ -19,11 +19,11 @@ const payloadJson = JSON.stringify(toPopoverPayload(selectedEntries)).replace(
 );
 ---
 
-<script type="application/json" id="bunyan-glossary-data" data-default-lang={lang} set:html={payloadJson} />
+<script type="application/json" id="cognition-glossary-data" data-default-lang={lang} set:html={payloadJson} />
 
 <script>
   (() => {
-    const dataEl = document.getElementById('bunyan-glossary-data');
+    const dataEl = document.getElementById('cognition-glossary-data');
     if (!dataEl || dataEl.dataset.initialized === 'true') return;
     dataEl.dataset.initialized = 'true';
 

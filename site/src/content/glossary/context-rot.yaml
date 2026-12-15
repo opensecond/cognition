@@ -7,7 +7,7 @@ en:
 
     Crucially, **semantic distractors**—passages from superseded designs or failed experiments that share keywords with the active task—degrade reasoning far worse than raw length alone.
 
-    `bunyan-compact` attacks Context Rot from both angles: it removes outdated claims (`Epistemic Pruning`) and bulky tool traces (`Observation Masking`), then organizes survivors into stable layers from rules at the head to recent turns and cues at the tail.
+    `opensecond-compact` attacks Context Rot from both angles: it removes outdated claims (`Epistemic Pruning`) and bulky tool traces (`Observation Masking`), then organizes survivors into stable layers from rules at the head to recent turns and cues at the tail.
 
 ar:
   title: "تدهور السياق (Context Rot)"
@@ -18,7 +18,7 @@ ar:
 
     الأخطر هنا هو **المشتّتات الدلالية** (`semantic distractors`: فقرات من خطط سابقة تحمل كلمات مشابهة جدًا للخطة الجديدة لكنّها لم تعد صحيحة). وجودها جنبًا إلى جنب مع القرار الحالي يدفع النموذج أحيانًا لتكرار الخطأ القديم.
 
-    يعالج `bunyan-compact` هذه المشكلة بخطوتين متكاملتين: إخراج الحقائق الملغاة والسجلات الضخمة من النافذة مع حفظها على القرص، ثم ترتيب العناصر المتبقية في طبقات واضحة تضع القواعد الثابتة في البداية وآخر التحديثات في النهاية.
+    يعالج `opensecond-compact` هذه المشكلة بخطوتين متكاملتين: إخراج الحقائق الملغاة والسجلات الضخمة من النافذة مع حفظها على القرص، ثم ترتيب العناصر المتبقية في طبقات واضحة تضع القواعد الثابتة في البداية وآخر التحديثات في النهاية.
 
 related:
   - epistemic-pruning

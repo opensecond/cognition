@@ -1,17 +1,17 @@
 ---
-title: "bunyan-compact: Zero-I/O Context Compaction & KV-Cache Stratification"
-crateName: "bunyan-compact"
-description: "Inside bunyan-compact: observation masking, epistemic pruning, information-bottleneck knapsack selection, 4-layer KV-cache economics, and lossless MemGPT disk paging."
+title: "opensecond-compact: Zero-I/O Context Compaction & KV-Cache Stratification"
+crateName: "opensecond-compact"
+description: "Inside opensecond-compact: observation masking, epistemic pruning, information-bottleneck knapsack selection, 4-layer KV-cache economics, and lossless MemGPT disk paging."
 date: 2026-12-05
 status: "live"
-repoPath: "crates/bunyan-compact"
+repoPath: "crates/opensecond-compact"
 ---
 
 import Term from '../../components/Term.astro';
 
-`bunyan-compact` is the third pillar in Bunyan. While [`bunyan-mnemonic`](../mnemonic/) schedules **human concept memory** for reconstruction near forgetting and [`bunyan-revision`](../revision/) reconciles **mutable world beliefs**, `bunyan-compact` manages the **bounded working memory of long-horizon coding agents**—deciding what stays inside the active prompt window, what gets paged out to lossless <Term id="disk-pointer" lang="en">disk pointers</Term>, when to prune invalidated beliefs, and when to break a bloated session into a fresh KV-cache checkpoint.
+`opensecond-compact` is the third pillar in OpenSecond Cognition. While [`opensecond-mnemonic`](../mnemonic/) schedules **human concept memory** for reconstruction near forgetting and [`opensecond-revision`](../revision/) reconciles **mutable world beliefs**, `opensecond-compact` manages the **bounded working memory of long-horizon coding agents**—deciding what stays inside the active prompt window, what gets paged out to lossless <Term id="disk-pointer" lang="en">disk pointers</Term>, when to prune invalidated beliefs, and when to break a bloated session into a fresh KV-cache checkpoint.
 
-Everything inside [`crates/bunyan-compact`](https://github.com/aboudzein/bunyan/tree/main/crates/bunyan-compact) compiles as a pure zero-I/O Rust domain core (`default = []`) with <Term id="cargo-feature-flag" lang="en">Cargo feature-gated</Term> SQLite persistence (`sqlite`), a 6-tool stdio JSON-RPC 2.0 server (`mcp`), and Claude Code / Codex plugin instructions.
+Everything inside [`crates/opensecond-compact`](https://github.com/opensecond/cognition/tree/main/crates/opensecond-compact) compiles as a pure zero-I/O Rust domain core (`default = []`) with <Term id="cargo-feature-flag" lang="en">Cargo feature-gated</Term> SQLite persistence (`sqlite`), a 6-tool stdio JSON-RPC 2.0 server (`mcp`), and Claude Code / Codex plugin instructions.
 
 ---
 
@@ -26,7 +26,7 @@ Suppose a coding agent has spent 40 turns migrating an inference gateway from `P
 - Active session log: `120,000` tokens across `SystemRule`s, active tolerances (`p99 <= 180 ms`), 16 verbose `ToolOutput` dumps (`108,511` tokens), and an old `Provider-Alpha` benchmark (`5,270` tokens) whose underlying claim just became `Superseded`.
 - One unresolved disagreement remains open (`Contested`).
 
-**Input:** Turn 40 triggers `evaluate_trigger` and runs `compact_run` inside `bunyan-compact`.
+**Input:** Turn 40 triggers `evaluate_trigger` and runs `compact_run` inside `opensecond-compact`.
 
 **What Happens:**
 
@@ -76,7 +76,7 @@ flowchart TD
 
 Any honest context compaction engine has to be clear about **where the host boundary sits**. When you drive a coding agent through an external session runner (for example `claude --resume` or a managed Agent SDK thread), your compaction library does **not** control the internal token buffer between turns arbitrarily:
 
-| Surface | Inside Active `--resume` Turn | What `bunyan-compact` CAN Control |
+| Surface | Inside Active `--resume` Turn | What `opensecond-compact` CAN Control |
 | --- | --- | --- |
 | **Historical middle turns** | Opaque inside provider/CLI session transcript; editing them mid-stream invalidates the upstream KV prefix anyway | Replace aged bulky tool outputs **at the MCP / tool return boundary** before they enter the context log |
 | **System rules & invariants** | Must stay byte-identical from Turn 0 | Freeze Layer 0 via `--append-system-prompt` (never inject timestamps, counters, or fluctuating status at top) |
@@ -93,7 +93,7 @@ Treating `--resume` continuity as sacred—until economics or epistemic stalenes
 
 In *The Complexity Trap: Simple Observation Masking Is as Efficient as LLM Summarization for Agent Context Management* (JetBrains Research & TU Munich, NeurIPS 2025), researchers discovered that multi-turn software-engineering context bloat comes overwhelmingly from **tool observations** (`ToolOutput`: test logs, build traces, `grep` dumps), not user or assistant reasoning turns. Simply replacing `ToolOutput` items older than a sliding observation window $W$ with compact <Term id="observation-masking" lang="en">observation masking</Term> disk placeholders achieved **50–57% cost reduction** while matching or outperforming lossy LLM summaries—with **zero extra inference calls**.
 
-Contrast this with **LLMLingua** (Jiang et al., 2023), which deletes low-perplexity tokens across prose using a secondary small language model. While effective on natural-language RAG paragraphs, perplexity pruning is hazardous in code and operational manifests where single tokens like `!=`, `<=`, `not`, port numbers, or flag prefixes alter execution meaning completely. `bunyan-compact` therefore never drops words inside a line; Stage A operates cleanly at item granularity and keeps raw bytes untouched on disk.
+Contrast this with **LLMLingua** (Jiang et al., 2023), which deletes low-perplexity tokens across prose using a secondary small language model. While effective on natural-language RAG paragraphs, perplexity pruning is hazardous in code and operational manifests where single tokens like `!=`, `<=`, `not`, port numbers, or flag prefixes alter execution meaning completely. `opensecond-compact` therefore never drops words inside a line; Stage A operates cleanly at item granularity and keeps raw bytes untouched on disk.
 
 Define the Stage A **Observation Masking Retention Yield** $R_{\text{mask}}$ over a context sequence $H$ of total tokens $T_{\text{before}}$:
 
@@ -134,7 +134,7 @@ R_{\text{mask}} &= \frac{14{,}936}{24{,}000} = 0.622333\dots \approx \mathbf{62.
 \end{aligned}
 $$
 
-Three lossless SHA-256 `DiskPointer`s keep `log-t2`, `log-t5`, and `log-t8` recoverable via `page_in` whenever needed. *(Verified by `article_example_1_observation_masking_yield` in [`tests/invariants.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/tests/invariants.rs).)*
+Three lossless SHA-256 `DiskPointer`s keep `log-t2`, `log-t5`, and `log-t8` recoverable via `page_in` whenever needed. *(Verified by `article_example_1_observation_masking_yield` in [`tests/invariants.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/tests/invariants.rs).)*
 
 </details>
 
@@ -166,7 +166,7 @@ $$
 
 ---
 
-### Epistemic Validity vs. Semantic Relevance (How `bunyan-revision` Powers `bunyan-compact`)
+### Epistemic Validity vs. Semantic Relevance (How `opensecond-revision` Powers `opensecond-compact`)
 
 Why do RAG filters and vector embeddings still pollute compacted contexts after an architectural reversal?
 
@@ -178,7 +178,7 @@ Consider a concrete mid-session reversal:
 
 To a **semantic similarity** ranker or embedding index, `dec-alpha` and the 5,000-token `obs-alpha-bench` look **maximally relevant** to the current prompt (*"migrate provider inference routing"*): they contain the exact domain terminology, latency targets, and endpoint payloads! Yet feeding `obs-alpha-bench` into Turn 23 turns it into a textbook **<Term id="context-rot" lang="en">Context Rot</Term> distractor**.
 
-`bunyan-compact` solves this cleanly **without tight Cargo dependency coupling**. Each [`ContextItem`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/src/item.rs) carries optional `linked_claims: Vec<ClaimRef>` and an explicit [`EpistemicState`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/src/item.rs). When [`bunyan-revision`](../revision/) emits an AGM <Term id="supersession" lang="en">supersession</Term> or Doyle TMS <Term id="invalidation-event" lang="en">`InvalidationEvent`</Term>, <Term id="epistemic-pruning" lang="en">epistemic pruning</Term> drops stale evidence after the host calls `mark_epistemic`:
+`opensecond-compact` solves this cleanly **without tight Cargo dependency coupling**. Each [`ContextItem`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/src/item.rs) carries optional `linked_claims: Vec<ClaimRef>` and an explicit [`EpistemicState`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/src/item.rs). When [`opensecond-revision`](../revision/) emits an AGM <Term id="supersession" lang="en">supersession</Term> or Doyle TMS <Term id="invalidation-event" lang="en">`InvalidationEvent`</Term>, <Term id="epistemic-pruning" lang="en">epistemic pruning</Term> drops stale evidence after the host calls `mark_epistemic`:
 
 | `EpistemicState` | Epistemic Multiplier $E(x)$ | Stage A &amp; Stage B Behavior |
 | --- | --- | --- |
@@ -205,7 +205,7 @@ $$
 - **Selection Game:** Select a subset $S \subseteq H$ maximizing utility under a strict token budget $B$—preserving exact symbols, tolerances, constraints, and numbers verbatim.
 - **Generation Game:** Synthesize free-form prose summaries, trading exact precision for shorter natural language.
 
-`bunyan-compact` plays the **Selection Game first** using an interpretable, zero-magic utility decomposition [`KeepScoreBreakdown`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/src/score.rs):
+`opensecond-compact` plays the **Selection Game first** using an interpretable, zero-magic utility decomposition [`KeepScoreBreakdown`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/src/score.rs):
 
 $$
 \begin{aligned}
@@ -247,7 +247,7 @@ Evaluate four candidate items at **`current_turn = 25`**, half-life **`h = 12`**
    - $E = \mathbf{1.2},\ R = 1.0,\ W = 2.2,\ D = \max(2^{-12/12}, 0.75) = \mathbf{0.75},\ G = 1.0$
    - $V(D) = 1.2 \times 1.0 \times 2.2 \times 0.75 \times 1.0 = \mathbf{1.98}$, $\rho(D) = \frac{1.98}{60} = \mathbf{0.033}$, and pinned as `ContestedBelief`.
 
-*(Verified by `article_example_2_epistemic_vs_semantic_and_keep_score` in [`tests/invariants.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/tests/invariants.rs).)*
+*(Verified by `article_example_2_epistemic_vs_semantic_and_keep_score` in [`tests/invariants.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/tests/invariants.rs).)*
 
 </details>
 
@@ -288,7 +288,7 @@ $$
 \sum_{x \in S} \text{tok}(x) \le B_{\text{rem}}
 $$
 
-Why not plain density-greedy sorting by $\rho(x)$ alone? Because a tiny dense filler can block a large high-value item that fills almost the whole remaining budget, giving an arbitrarily bad ratio vs. optimal! Following Martello & Toth (1990), [`select_under_budget`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/src/score.rs) executes **<Term id="knapsack-selection" lang="en">Modified Density-Greedy</Term>**:
+Why not plain density-greedy sorting by $\rho(x)$ alone? Because a tiny dense filler can block a large high-value item that fills almost the whole remaining budget, giving an arbitrarily bad ratio vs. optimal! Following Martello & Toth (1990), [`select_under_budget`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/src/score.rs) executes **<Term id="knapsack-selection" lang="en">Modified Density-Greedy</Term>**:
 
 $$
 S_{\text{chosen}} = \arg\max_{S \in \{S_{\text{greedy}},\, \{x_{\text{best}}\}\}} \sum_{x \in S} V(x)
@@ -316,7 +316,7 @@ Greedy takes `k1` ($30$), then `k2` ($30+25=55 \le 90$); adding `k3` ($55+45=100
 
 Naive density-greedy sorts $\rho(\text{tiny}) = 0.025 \gt \rho(\text{anchor}) = 0.02222$, picks `tiny` (`2 tok`), leaves `88 < 90` tokens remaining, blocks `anchor`, and scores only **`0.05`**. **Modified Greedy** checks `{anchor}` ($V = \mathbf{2.00}$), evicts `tiny`, and captures **$40.0\times$ higher utility**.
 
-*(Verified by `article_example_3_ib_knapsack_and_modified_greedy` in [`tests/invariants.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/tests/invariants.rs).)*
+*(Verified by `article_example_3_ib_knapsack_and_modified_greedy` in [`tests/invariants.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/tests/invariants.rs).)*
 
 </details>
 
@@ -349,7 +349,7 @@ Notice the invariant holds: $0.92 / 1.49 \approx 0.617 \ge 0.50$! Because token 
 
 Provider KV caches match prompts **strictly byte-for-byte from token 0**. A single edited digit, timestamp, or re-sorted diagnostic near the top of a prompt invalidates every token after it—forcing an expensive cache-write recomputation across the entire prefix.
 
-`bunyan-compact` enforces a strict <Term id="kv-cache-stratification" lang="en">four-layer order</Term> from prefix root (`Frozen`) down to dynamic tail (`WakePacket`), verifying layer boundaries with an inline, zero-dependency **FIPS 180-4 SHA-256** accumulator (`PrefixFingerprint`):
+`opensecond-compact` enforces a strict <Term id="kv-cache-stratification" lang="en">four-layer order</Term> from prefix root (`Frozen`) down to dynamic tail (`WakePacket`), verifying layer boundaries with an inline, zero-dependency **FIPS 180-4 SHA-256** accumulator (`PrefixFingerprint`):
 
 ```mermaid
 flowchart LR
@@ -415,7 +415,7 @@ Using default pricing (`$3.00/M` base $\implies$ $r_{\text{write}} =$ `$3.75/M`,
   - **`StratifiedWarm`:** reads $10(60{,}000) + 45(1{,}000) = 645{,}000$ tok (`$0.19350`) + writes $10(1{,}200) = 12{,}000$ tok (`$0.04500`) = **`$0.23850`** (**$10.33\times$** cheaper than `BrokenPrefix`).
   - **`ColdReset`:** reads $9(6{,}000) + 45(1{,}000) = 99{,}000$ tok (`$0.02970`) + writes $6{,}000 + 10(1{,}200) = 18{,}000$ tok (`$0.06750`) = **`$0.09720`** (**$25.35\times$** cheaper than `BrokenPrefix`, **$2.45\times$** cheaper than `StratifiedWarm`).
 
-*(Verified by `article_example_4_kv_cache_breakeven_and_strategies` in [`tests/invariants.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/tests/invariants.rs).)*
+*(Verified by `article_example_4_kv_cache_breakeven_and_strategies` in [`tests/invariants.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/tests/invariants.rs).)*
 
 </details>
 
@@ -443,7 +443,7 @@ Because the cold write penalty is sunk either way after a TTL expiration, **`Col
 
 ## 6. MemGPT OS Virtual Context Paging & Anti-Drift Checkpoints
 
-Inspired by **MemGPT** (Packer et al., 2023), `bunyan-compact` treats the prompt window like **OS RAM** and the persistent `CompactStore` (in-memory or SQLite) as **OS Disk**:
+Inspired by **MemGPT** (Packer et al., 2023), `opensecond-compact` treats the prompt window like **OS RAM** and the persistent `CompactStore` (in-memory or SQLite) as **OS Disk**:
 
 ```mermaid
 flowchart LR
@@ -461,7 +461,7 @@ Notice a crucial architectural property: **eviction is non-destructive**. Every 
 
 ### Data Processing Inequality & Stopping Summary Drift
 
-Why does `bunyan-compact` compile <Term id="anti-drift-checkpoint" lang="en">anti-drift checkpoints</Term> structurally from persistent items—and strictly refuse to summarize prior summaries?
+Why does `opensecond-compact` compile <Term id="anti-drift-checkpoint" lang="en">anti-drift checkpoints</Term> structurally from persistent items—and strictly refuse to summarize prior summaries?
 
 Repeated lossy prose summarization forms a Markov chain $H \to Z_1 \to Z_2 \to \dots \to Z_g$. By the **Data Processing Inequality** (Cover & Thomas, 2006):
 
@@ -469,10 +469,10 @@ $$
 I(H; Y) \ge I(Z_1; Y) \ge I(Z_2; Y) \ge \dots \ge I(Z_g; Y)
 $$
 
-Information lost at generation $k$ can **never** be recovered at generation $k + 1$. Worse, feeding $Z_1$ into a fresh LLM prompt compounds semantic rounding errors while silently stripping edge constraints, exact error codes, and claim provenance. `bunyan-compact` eliminates recursive telephone drift cleanly:
+Information lost at generation $k$ can **never** be recovered at generation $k + 1$. Worse, feeding $Z_1$ into a fresh LLM prompt compounds semantic rounding errors while silently stripping edge constraints, exact error codes, and claim provenance. `opensecond-compact` eliminates recursive telephone drift cleanly:
 
-1. [`compile_checkpoint`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/src/checkpoint.rs) partitions surviving structured items directly by layer (`system_rules`, `active_constraints`, `open_conflicts`, `active_tasks`, `recent_turns`, `wake_packet`) plus the lossless `evicted_pointers` directory—requiring **zero prose summarization** by default.
-2. Whenever a host supplies an optional [`Summarizer`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/src/checkpoint.rs) implementation (or uses the deterministic zero-I/O `DeterministicExtractiveSummarizer`), [`validate_anti_drift`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/src/checkpoint.rs) enforces **`summary_generation == 0 && kind != ItemKind::Summary`**, rejecting any summary-of-summary input with `CheckpointError::RecursiveSummaryDrift`.
+1. [`compile_checkpoint`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/src/checkpoint.rs) partitions surviving structured items directly by layer (`system_rules`, `active_constraints`, `open_conflicts`, `active_tasks`, `recent_turns`, `wake_packet`) plus the lossless `evicted_pointers` directory—requiring **zero prose summarization** by default.
+2. Whenever a host supplies an optional [`Summarizer`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/src/checkpoint.rs) implementation (or uses the deterministic zero-I/O `DeterministicExtractiveSummarizer`), [`validate_anti_drift`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/src/checkpoint.rs) enforces **`summary_generation == 0 && kind != ItemKind::Summary`**, rejecting any summary-of-summary input with `CheckpointError::RecursiveSummaryDrift`.
 
 <details>
 <summary>Worked example (step by step)</summary>
@@ -485,11 +485,11 @@ $$
 
 After just five recursive compaction rounds across a 150-turn engineering task, **more than half** of the session's edge constraints have eroded or blurred into generic advice.
 
-In contrast, `bunyan-compact` checks `summary_generation`:
+In contrast, `opensecond-compact` checks `summary_generation`:
 - Passing an existing `ItemKind::Summary` (`summary_generation = 1`) into `compile_checkpoint_with_summarizer` immediately fails fast with **`CheckpointError::RecursiveSummaryDrift { generation: 1 }`** instead of compounding loss.
 - Compiling raw items (`summary_generation = 0`) produces a fresh **`generation: 1`** `SummaryDraft` pinned explicitly via `source_item_ids`, while all structural constraints live directly in `active_constraints` at **$100\%$ verbatim fidelity**.
 
-*(Verified by `article_example_5_anti_drift_generation_bound` in [`tests/invariants.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/tests/invariants.rs).)*
+*(Verified by `article_example_5_anti_drift_generation_bound` in [`tests/invariants.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/tests/invariants.rs).)*
 
 </details>
 
@@ -511,17 +511,17 @@ Suppose a long session undergoes **two** cold-reset checkpoints (`generation = 1
 
 ## 7. Runnable 40-Turn Provider-Reversal Walkthrough
 
-Run the self-contained simulation ([`crates/bunyan-compact/examples/walkthrough.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/examples/walkthrough.rs)) to watch a 40-turn `Provider-Alpha` $\to$ `Provider-Beta` migration unfold from `120,000` tokens down to `3,969`:
+Run the self-contained simulation ([`crates/opensecond-compact/examples/walkthrough.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/examples/walkthrough.rs)) to watch a 40-turn `Provider-Alpha` $\to$ `Provider-Beta` migration unfold from `120,000` tokens down to `3,969`:
 
 ```bash
-cargo run -p bunyan-compact --example walkthrough
+cargo run -p opensecond-compact --example walkthrough
 ```
 
 Captured output:
 
 ```text
 ========================================================================
-  bunyan-compact :: 40-Turn Provider-Reversal Compaction Walkthrough
+  opensecond-compact :: 40-Turn Provider-Reversal Compaction Walkthrough
 ========================================================================
 
 [Turn 40 Trigger Evaluation]
@@ -564,13 +564,13 @@ Captured output:
 
 ## 8. Feature-Gated SQLite, MCP Server, & Agent Plugin
 
-Following Bunyan's one-folder-per-pillar rule, all persistence and protocol layers live inside `crates/bunyan-compact/` behind <Term id="cargo-feature-flag" lang="en">Cargo features</Term> wired through the <Term id="hexagonal-port" lang="en">`CompactStore` hexagonal port</Term>:
+Following OpenSecond Cognition's one-folder-per-pillar rule, all persistence and protocol layers live inside `crates/opensecond-compact/` behind <Term id="cargo-feature-flag" lang="en">Cargo features</Term> wired through the <Term id="hexagonal-port" lang="en">`CompactStore` hexagonal port</Term>:
 
 | Feature Flag | Contents | External Dependencies |
 | --- | --- | --- |
 | `default = []` | Pure zero-I/O domain core + `InMemoryCompactStore` | `serde`, `thiserror` only (pure-Rust SHA-256 included) |
 | `sqlite` | `SqliteCompactStore` (`src/sqlite.rs`): WAL journaling, foreign keys, `schema_migrations`, `(scope, id)` multi-tenant isolation | `rusqlite` (`bundled`), `serde_json` |
-| `mcp` | `sqlite` + `bunyan-compact-mcp` stdio JSON-RPC 2.0 server (`--db`, `--scope`, 6 tools) + Claude Code / Codex plugin ([`plugin/`](https://github.com/aboudzein/bunyan/tree/main/crates/bunyan-compact/plugin)) | Same as `sqlite` |
+| `mcp` | `sqlite` + `opensecond-compact-mcp` stdio JSON-RPC 2.0 server (`--db`, `--scope`, 6 tools) + Claude Code / Codex plugin ([`plugin/`](https://github.com/opensecond/cognition/tree/main/crates/opensecond-compact/plugin)) | Same as `sqlite` |
 
 Exposed MCP tools: `compact_append_item`, `compact_mark_epistemic`, `compact_evaluate_trigger`, `compact_run`, `compact_page_in`, and `compact_estimate_cache_cost`.
 
@@ -580,27 +580,27 @@ Exposed MCP tools: `compact_append_item`, `compact_mark_epistemic`, `compact_eva
 1. Build the MCP binary from the repository root:
 
 ```bash
-cargo build --release -p bunyan-compact --features mcp
+cargo build --release -p opensecond-compact --features mcp
 ```
 
 2. Register in **Claude Code**:
 
 ```bash
-claude mcp add --transport stdio bunyan-compact \
-  --env BUNYAN_COMPACT_DB="$HOME/.bunyan/compact.db" \
-  --env BUNYAN_COMPACT_SCOPE="default" \
-  -- /path/to/bunyan/target/release/bunyan-compact-mcp
+claude mcp add --transport stdio opensecond-compact \
+  --env OPENSECOND_COMPACT_DB="$HOME/.opensecond-cognition/compact.db" \
+  --env OPENSECOND_COMPACT_SCOPE="default" \
+  -- /path/to/cognition/target/release/opensecond-compact-mcp
 ```
 
 3. Or register in **Codex** (`~/.codex/config.toml`):
 
 ```toml
-[mcp_servers.bunyan_compact]
-command = "/path/to/bunyan/target/release/bunyan-compact-mcp"
-args = ["--db", "/home/<user>/.bunyan/compact.db", "--scope", "default"]
+[mcp_servers.opensecond_compact]
+command = "/path/to/cognition/target/release/opensecond-compact-mcp"
+args = ["--db", "/home/<user>/.opensecond-cognition/compact.db", "--scope", "default"]
 ```
 
-Copy [`crates/bunyan-compact/plugin/SKILL.md`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/plugin/SKILL.md) into `.claude/skills/bunyan-compact/SKILL.md` (or `~/.codex/skills/bunyan-compact/SKILL.md`) so agents mark epistemic reversals, honor Layer 0–3 ordering, check TTL triggers, and call `compact_page_in` automatically.
+Copy [`crates/opensecond-compact/plugin/SKILL.md`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/plugin/SKILL.md) into `.claude/skills/opensecond-compact/SKILL.md` (or `~/.codex/skills/opensecond-compact/SKILL.md`) so agents mark epistemic reversals, honor Layer 0–3 ordering, check TTL triggers, and call `compact_page_in` automatically.
 
 </details>
 
@@ -613,7 +613,7 @@ Every research crate explicitly records where formal proofs stop and heuristics 
 - **Established science:** *Context Rot* (Chroma, 2025), *Lost in the Middle* (Liu et al., 2023/2024), *The Complexity Trap* Observation Masking (JetBrains Research / TUM, NeurIPS 2025), Information Bottleneck (Tishby, Pereira, & Bialek, 1999), Data Processing Inequality (Cover & Thomas, 2006), *Context Compaction Theory* Selection vs. Generation (2026), Virtual Context Paging (MemGPT, Packer et al., 2023), Modified Density-Greedy $\frac{1}{2}$-OPT Knapsack (Martello & Toth, 1990), and exact prefix/KV-cache pricing arithmetic.
 - **Engineering heuristics:** Default `observation_window_turns = 10`, `half_life_turns = 12`, `structural_recency_floor = 0.75`, `contested_boost = 1.2`, discrete `kind_weight` priors, and `chars.div_ceil(4)` token estimation fallback.
 - **Where the model breaks:**
-  1. **Unmarked belief reversals:** If upstream systems never transition obsolete claims to `Superseded` or `StaleDependent` (for instance via `bunyan-revision`), Stage A retains both items as `Active`.
+  1. **Unmarked belief reversals:** If upstream systems never transition obsolete claims to `Superseded` or `StaleDependent` (for instance via `opensecond-revision`), Stage A retains both items as `Active`.
   2. **Pin-budget saturation:** Placing more than `target_token_budget` tokens into `SystemRule`, `Contested`, `pinned`, or `last_k_turns` forces lower-tier pins into `dropped_pinned` so the strict hard budget bound holds.
   3. **In-session `--resume` opacity:** An external CLI wrapper cannot edit middle turns inside a live remote thread without invalidating prefix hashes; `MaskInPlace` applies only at boundaries you own (MCP results, SDK harnesses), while `ColdResetCheckpoint` manages session boundaries.
   4. **Approximate token counts:** Minified JSON, dense identifiers, or non-Latin scripts deviate from 4 chars/token; override `.with_tokens(n)` with exact tokenizer output whenever budgets are tight.
@@ -627,16 +627,16 @@ Start at file 1 and read straight down to file 7:
 
 | Order | Module | What to read for |
 | --- | --- | --- |
-| 1 | [`src/item.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/src/item.rs) | `ScopeId`, `SessionId`, `ItemId`, `ItemKind`, `CacheLayer`, `EpistemicState`, `DiskPointer`, UTC `Timestamp` |
-| 2 | [`src/mask.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/src/mask.rs) | Stage A deterministic Observation Masking + Epistemic Pruning with token conservation |
-| 3 | [`src/score.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/src/score.rs) | `KeepScoreBreakdown` (`E * R * W * D * G`) + Modified Density-Greedy 0/1 Knapsack |
-| 4 | [`src/cache.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/src/cache.rs) | `StratifiedPrompt`, pure FIPS 180-4 `sha256_hex`, `evaluate_trigger`, 3-strategy USD cache cost math |
-| 5 | [`src/checkpoint.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/src/checkpoint.rs) | Anti-drift `Checkpoint` compiler, `validate_anti_drift`, `DeterministicExtractiveSummarizer` |
-| 6 | [`src/store.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/src/store.rs) | `CompactStore` hexagonal port and deterministic `InMemoryCompactStore` |
-| 7 | [`src/engine.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/src/engine.rs) | `CompactEngine<S>` façade emitting `CompactionReceipt` & SHA-256 verified `page_in` |
-| — | [`src/sqlite.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/src/sqlite.rs) | Feature-gated `SqliteCompactStore` (WAL, FKs, `schema_migrations`, `(scope, id)` isolation) |
-| — | [`src/bin/bunyan-compact-mcp.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/src/bin/bunyan-compact-mcp.rs) | Feature-gated stdio JSON-RPC 2.0 MCP server (`6` tools) |
-| — | [`docs/CONCEPTS.md`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/docs/CONCEPTS.md) | Full citations, established science vs. heuristics, failure limits |
-| — | [`docs/ADR-0001`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/docs/ADR-0001-compact-architecture.md) | Architectural Decision Record & trade-offs |
-| — | [`tests/invariants.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/tests/invariants.rs) | Mathematical invariant tests & exact assertions for every worked example above |
-| — | [`examples/walkthrough.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/examples/walkthrough.rs) | 40-turn provider-reversal simulation & KV-cache cost table |
+| 1 | [`src/item.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/src/item.rs) | `ScopeId`, `SessionId`, `ItemId`, `ItemKind`, `CacheLayer`, `EpistemicState`, `DiskPointer`, UTC `Timestamp` |
+| 2 | [`src/mask.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/src/mask.rs) | Stage A deterministic Observation Masking + Epistemic Pruning with token conservation |
+| 3 | [`src/score.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/src/score.rs) | `KeepScoreBreakdown` (`E * R * W * D * G`) + Modified Density-Greedy 0/1 Knapsack |
+| 4 | [`src/cache.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/src/cache.rs) | `StratifiedPrompt`, pure FIPS 180-4 `sha256_hex`, `evaluate_trigger`, 3-strategy USD cache cost math |
+| 5 | [`src/checkpoint.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/src/checkpoint.rs) | Anti-drift `Checkpoint` compiler, `validate_anti_drift`, `DeterministicExtractiveSummarizer` |
+| 6 | [`src/store.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/src/store.rs) | `CompactStore` hexagonal port and deterministic `InMemoryCompactStore` |
+| 7 | [`src/engine.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/src/engine.rs) | `CompactEngine<S>` façade emitting `CompactionReceipt` & SHA-256 verified `page_in` |
+| — | [`src/sqlite.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/src/sqlite.rs) | Feature-gated `SqliteCompactStore` (WAL, FKs, `schema_migrations`, `(scope, id)` isolation) |
+| — | [`src/bin/opensecond-compact-mcp.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/src/bin/opensecond-compact-mcp.rs) | Feature-gated stdio JSON-RPC 2.0 MCP server (`6` tools) |
+| — | [`docs/CONCEPTS.md`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/docs/CONCEPTS.md) | Full citations, established science vs. heuristics, failure limits |
+| — | [`docs/ADR-0001`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/docs/ADR-0001-compact-architecture.md) | Architectural Decision Record & trade-offs |
+| — | [`tests/invariants.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/tests/invariants.rs) | Mathematical invariant tests & exact assertions for every worked example above |
+| — | [`examples/walkthrough.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/examples/walkthrough.rs) | 40-turn provider-reversal simulation & KV-cache cost table |

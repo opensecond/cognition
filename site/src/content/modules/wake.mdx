@@ -1,17 +1,17 @@
 ---
-title: "bunyan-wake: Salience Cascade, VoC Gating & Online Calibration"
-crateName: "bunyan-wake"
-description: "Inside bunyan-wake: 3-tier salience cascade, Value of Computation (VoC) gating, leaky integrate-and-fire coalescing, online NO_REPLY calibration, and durable leases."
+title: "opensecond-wake: Salience Cascade, VoC Gating & Online Calibration"
+crateName: "opensecond-wake"
+description: "Inside opensecond-wake: 3-tier salience cascade, Value of Computation (VoC) gating, leaky integrate-and-fire coalescing, online NO_REPLY calibration, and durable leases."
 date: 2026-12-05
 status: "live"
-repoPath: "crates/bunyan-wake"
+repoPath: "crates/opensecond-wake"
 ---
 
 import Term from '../../components/Term.astro';
 
-`bunyan-wake` is the fourth pillar in Bunyan. While [`bunyan-mnemonic`](../mnemonic/) schedules human active recall and [`bunyan-revision`](../revision/) tracks changing beliefs, `bunyan-wake` governs **agent attention**: deciding *whether*, *when*, and *in what consolidated batch* an always-on agent should wake and pay the token, focus, and interruption cost of running a reasoning turn.
+`opensecond-wake` is the fourth pillar in OpenSecond Cognition. While [`opensecond-mnemonic`](../mnemonic/) schedules human active recall and [`opensecond-revision`](../revision/) tracks changing beliefs, `opensecond-wake` governs **agent attention**: deciding *whether*, *when*, and *in what consolidated batch* an always-on agent should wake and pay the token, focus, and interruption cost of running a reasoning turn.
 
-Everything inside [`crates/bunyan-wake`](https://github.com/aboudzein/bunyan/tree/main/crates/bunyan-wake) starts as pure zero-I/O Rust (`default = []`), with optional <Term id="cargo-feature-flag" lang="en">Cargo feature flags</Term> adding bundled SQLite persistence (`sqlite`) and a stdio MCP server + agent playbook (`mcp`).
+Everything inside [`crates/opensecond-wake`](https://github.com/opensecond/cognition/tree/main/crates/opensecond-wake) starts as pure zero-I/O Rust (`default = []`), with optional <Term id="cargo-feature-flag" lang="en">Cargo feature flags</Term> adding bundled SQLite persistence (`sqlite`) and a stdio MCP server + agent playbook (`mcp`).
 
 ---
 
@@ -50,10 +50,10 @@ Suppose an always-on assistant monitors chat messages, cron polls, and system al
 
 ## 1. The 3-Tier Salience Cascade & Typed Tier 1 Classification
 
-Human brains do not engage slow executive deliberation for every sensory twitch. Following **Menon & Uddin's (2010)** *Salience Network* model (anterior insula + dorsal anterior cingulate cortex acting as a fast filter switching executive control on or off), `bunyan-wake` splits triage across <Term id="salience-cascade" lang="en">three tiers</Term>:
+Human brains do not engage slow executive deliberation for every sensory twitch. Following **Menon & Uddin's (2010)** *Salience Network* model (anterior insula + dorsal anterior cingulate cortex acting as a fast filter switching executive control on or off), `opensecond-wake` splits triage across <Term id="salience-cascade" lang="en">three tiers</Term>:
 
-- **Tier 0 (`< 1 ms`, zero model calls):** Pure deterministic checks on [`KnownContext`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/src/signal.rs). Unchanged `ScheduledTimer` polls and bulk `List-Unsubscribe` newsletters drop immediately; `SystemAlert`, <Term id="invalidation-event" lang="en">`RevisionInvalidation`</Term>, VIP direct messages, and explicit `@mentions` compute expected stakes deterministically.
-- **Tier 1 (Optional System-1 [`SignalClassifier`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/src/cascade.rs)):** Invoked *only* on ambiguous items (such as an unknown non-VIP email). It emits three <Term id="signal-classifier" lang="en">typed probabilistic quantities</Term>—matching constrained classifiers like **TypeSafe Jev** or a tiny local model:
+- **Tier 0 (`< 1 ms`, zero model calls):** Pure deterministic checks on [`KnownContext`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/src/signal.rs). Unchanged `ScheduledTimer` polls and bulk `List-Unsubscribe` newsletters drop immediately; `SystemAlert`, <Term id="invalidation-event" lang="en">`RevisionInvalidation`</Term>, VIP direct messages, and explicit `@mentions` compute expected stakes deterministically.
+- **Tier 1 (Optional System-1 [`SignalClassifier`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/src/cascade.rs)):** Invoked *only* on ambiguous items (such as an unknown non-VIP email). It emits three <Term id="signal-classifier" lang="en">typed probabilistic quantities</Term>—matching constrained classifiers like **TypeSafe Jev** or a tiny local model:
   1. `choice`: probability vector $(q_0, q_1, q_2, q_3, q_4)$ across `Noise`, `Fyi`, `Coordination`, `ActionRequired`, and `Critical`.
   2. `urgency_score` $u \in [0, 1]$ mapped smoothly to an exponential decay timescale:
      $$\tau(u) = \tau_{\max} \cdot \left(\frac{\tau_{\min}}{\tau_{\max}}\right)^u = 14400 \cdot 2^{-4u}$$
@@ -94,7 +94,7 @@ Compare two signals at **10:15 AM** using default weights $w = (0,\, 1.5,\, 5.0,
    - Stakes: $V = 0.10(5.0) + 0.55(12.0) + 0.35(30.0) = 0.5 + 6.6 + 10.5 = \mathbf{17.6}$.
    - Timescale: $\tau(0.75) = 14400 \cdot 2^{-4(0.75)} = 14400 / 8 = \mathbf{1800\text{ s}}$.
 
-*(Both numbers verified directly in [`tests/invariants.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/tests/invariants.rs).)*
+*(Both numbers verified directly in [`tests/invariants.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/tests/invariants.rs).)*
 
 </details>
 
@@ -151,7 +151,7 @@ Fix default VoC weights ($c_{\text{base}} = 2.0$, $w_{\text{bloat}} = 1.5$, $w_{
    - $\text{DelayLoss}(30.0,\, 600,\, 600) = 30.0(1 - e^{-1}) \approx 18.9636$.
    - $\text{NetValue} = 0.95 \times 18.9636 - 14.60 = 18.0154 - 14.60 = \mathbf{+3.4154} \implies$ **`WakeNow`**.
 
-*(All three cases verified in [`tests/invariants.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/tests/invariants.rs).)*
+*(All three cases verified in [`tests/invariants.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/tests/invariants.rs).)*
 
 </details>
 
@@ -203,7 +203,7 @@ Four non-VIP colleague messages arrive at **12:00 PM** spaced **30 seconds** apa
 3. **12:01:00 (`msg-3`):** $U_3 = 1.5462(0.98347) + 0.7795 = \mathbf{2.3002} < 2.7111 \implies$ **`Coalesce`** (`n = 3`).
 4. **12:01:30 (`msg-4`):** $U_4 = 2.3002(0.98347) + 0.7795 = \mathbf{3.0417} \ge 2.7111 \implies$ **`WakeNow`** (`net_value = 3.0417 - 2.7111 = +0.3306`) minting **one lease covering all 4 messages**.
 
-*(Exact sequence verified in [`tests/invariants.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/tests/invariants.rs).)*
+*(Exact sequence verified in [`tests/invariants.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/tests/invariants.rs).)*
 
 </details>
 
@@ -225,7 +225,7 @@ What happens if those exact same two messages (`msg-1`, `msg-2`) arrive and the 
 
 ## 4. Online `NO_REPLY` Feedback Calibration & Asymmetric Loss
 
-Static thresholds rot quickly: one background timer cries wolf until agents keep returning `NO_REPLY`, while another rare channel is genuine every time. <Term id="no-reply-calibration" lang="en">Online `NO_REPLY` calibration</Term> in `bunyan-wake` treats each `(ScopeId, SourceKey)` action rate as a Beta-Bernoulli posterior and adapts thresholds asymmetrically ($\lambda_{\text{FN}} = 5.0 \gg \lambda_{\text{FP}} = 1.0$, $\eta = 0.25$):
+Static thresholds rot quickly: one background timer cries wolf until agents keep returning `NO_REPLY`, while another rare channel is genuine every time. <Term id="no-reply-calibration" lang="en">Online `NO_REPLY` calibration</Term> in `opensecond-wake` treats each `(ScopeId, SourceKey)` action rate as a Beta-Bernoulli posterior and adapts thresholds asymmetrically ($\lambda_{\text{FN}} = 5.0 \gg \lambda_{\text{FP}} = 1.0$, $\eta = 0.25$):
 
 $$
 p = \frac{\alpha_0 + \text{acted}}{\alpha_0 + \beta_0 + \text{acted} + \text{no\_reply}} \in (0, 1)
@@ -267,7 +267,7 @@ Trace a noisy `ScheduledTimer` source `"timer:inbox-poller"` starting at $\text{
 4. **One reported `AckMissedUrgency` arrives:** $\Delta\theta = -0.25 \times 5.0 = \mathbf{-1.25}$, dropping $\theta$ immediately from $+2.00$ to $\mathbf{+0.75}$ (recovering the equivalent of five false alarms in one step!).
 5. **High-stakes `RevisionInvalidation` ($V = 21.0 \ge 15.0$) arrives from the same source:** Safety floor triggers (`safety_floor_applied = true`), forcing $p_{\text{eff}} = \mathbf{0.50}$ and $\theta_{\text{eff}} = \mathbf{0.00}$.
 
-*(Verified in [`tests/invariants.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/tests/invariants.rs).)*
+*(Verified in [`tests/invariants.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/tests/invariants.rs).)*
 
 </details>
 
@@ -289,7 +289,7 @@ Under unsmoothed MLE, a single early `NO_REPLY` on signal #1 would yield $p = 0 
 
 ## 5. Durable Leased At-Least-Once Delivery
 
-Firing an in-process callback loses urgent alerts when a worker OOM-kills mid-turn; naively re-queuing duplicates outbound messages. `bunyan-wake` delivers <Term id="at-least-once-delivery" lang="en">at-least-once execution</Term> while isolating **decision** from **execution** using explicit <Term id="durable-lease" lang="en">[`WakeLease`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/src/lease.rs)</Term> state transitions, TTL fencing, and deterministic [`IdempotencyKey`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/src/lease.rs)s derived from `(scope, target, sorted signal_ids)`:
+Firing an in-process callback loses urgent alerts when a worker OOM-kills mid-turn; naively re-queuing duplicates outbound messages. `opensecond-wake` delivers <Term id="at-least-once-delivery" lang="en">at-least-once execution</Term> while isolating **decision** from **execution** using explicit <Term id="durable-lease" lang="en">[`WakeLease`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/src/lease.rs)</Term> state transitions, TTL fencing, and deterministic [`IdempotencyKey`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/src/lease.rs)s derived from `(scope, target, sorted signal_ids)`:
 
 ```mermaid
 flowchart LR
@@ -308,7 +308,7 @@ flowchart LR
 4. Supervisor calls `reclaim_expired(..., 21:06:00Z)` $\implies$ returns `lease-0007` to `Pending` while preserving its exact `idempotency_key`.
 5. Worker B calls `claim_lease(..., 21:06:05Z)` $\implies$ **`attempt = 2`** with the **identical `idempotency_key`**, executes safely, and commits `AckActed`.
 
-*(Verified in [`tests/invariants.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/tests/invariants.rs) and across SQLite restarts in [`tests/mcp_server.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/tests/mcp_server.rs).)*
+*(Verified in [`tests/invariants.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/tests/invariants.rs) and across SQLite restarts in [`tests/mcp_server.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/tests/mcp_server.rs).)*
 
 </details>
 
@@ -330,17 +330,17 @@ The first `claim_lease` transitions status from `Pending` to `Claimed` inside on
 
 ## 6. Runnable 24-Hour Walkthrough
 
-Run the self-contained 24-hour multi-channel simulation (`crates/bunyan-wake/examples/walkthrough.rs`):
+Run the self-contained 24-hour multi-channel simulation (`crates/opensecond-wake/examples/walkthrough.rs`):
 
 ```bash
-cargo run -p bunyan-wake --example walkthrough
+cargo run -p opensecond-wake --example walkthrough
 ```
 
 Captured output:
 
 ```text
 ========================================================================
-  bunyan-wake :: 24-Hour Salience Cascade & Value-of-Computation Tour
+  opensecond-wake :: 24-Hour Salience Cascade & Value-of-Computation Tour
 ========================================================================
 
 [02:30] VIP DM (quiet hours) -> DeferUntil { at: Timestamp(1796454000), net_value_now: -9.973790988564241, wake_cost_now: 14.6, reason: "quiet-hours surcharge exceeds expected delay loss" }
@@ -370,13 +370,13 @@ Captured output:
 
 ## 7. Feature-Gated SQLite, MCP Server, & Agent Plugin
 
-Following Bunyan's one-folder-per-pillar layout, every adapter lives inside `crates/bunyan-wake/` behind explicit <Term id="cargo-feature-flag" lang="en">Cargo feature flags</Term> wired through the <Term id="hexagonal-port" lang="en">`WakeStore` hexagonal port</Term>:
+Following OpenSecond Cognition's one-folder-per-pillar layout, every adapter lives inside `crates/opensecond-wake/` behind explicit <Term id="cargo-feature-flag" lang="en">Cargo feature flags</Term> wired through the <Term id="hexagonal-port" lang="en">`WakeStore` hexagonal port</Term>:
 
 | Feature Flag | Contents | External Deps |
 | --- | --- | --- |
 | `default = []` | Pure zero-I/O core + `InMemoryWakeStore` | `serde`, `thiserror` only |
 | `sqlite` | `SqliteWakeStore` (`src/sqlite.rs`): WAL journaling, foreign keys, `schema_migrations`, `(scope, ...)` isolation | `rusqlite` (`bundled`), `serde_json` |
-| `mcp` | `sqlite` + `bunyan-wake-mcp` stdio JSON-RPC 2.0 server (`--db`, `--scope`, 6 tools) + Claude Code / Codex [`plugin/`](https://github.com/aboudzein/bunyan/tree/main/crates/bunyan-wake/plugin) | Same as `sqlite` |
+| `mcp` | `sqlite` + `opensecond-wake-mcp` stdio JSON-RPC 2.0 server (`--db`, `--scope`, 6 tools) + Claude Code / Codex [`plugin/`](https://github.com/opensecond/cognition/tree/main/crates/opensecond-wake/plugin) | Same as `sqlite` |
 
 Exposed MCP tools: `wake_ingest_signal`, `wake_poll_due`, `wake_claim_lease`, `wake_commit_outcome`, `wake_reclaim_expired`, and `wake_source_stats`.
 
@@ -384,7 +384,7 @@ Exposed MCP tools: `wake_ingest_signal`, `wake_poll_due`, `wake_claim_lease`, `w
 
 ## 8. Established Theory vs. Engineering Trade-Offs & Where It Breaks
 
-Every Bunyan module documents both its formal foundations and where its assumptions fail in practice:
+Every OpenSecond Cognition module documents both its formal foundations and where its assumptions fail in practice:
 
 - **Established theory:** Salience Network executive gating (*Menon & Uddin 2010*), Event-Triggered Control (*Tabuada 2007*; *Åström & Bernhardsson 2002*), Value of Computation metareasoning (*Russell & Wefald 1989/1991*; *Horvitz 1987/1989*), Leaky Integrate-and-Fire dynamics (*Lapicque 1907*), and conjugate Beta-Bernoulli calibration.
 - **Engineering choices:** Fixed utility weights `[0, 1.5, 5, 12, 30]`, quadratic congestion exponent `2`, `900 s` coalescing ceiling, and the `V >= 15.0` safety floor are pragmatic tuning defaults rather than universal physical constants.
@@ -402,15 +402,15 @@ Start at file 1 and read straight down to file 7:
 
 | Order | Module | What to read for |
 | --- | --- | --- |
-| 1 | [`src/signal.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/src/signal.rs) | `ScopeId`, `TargetId`, `SourceKey`, `ChannelKind`, `CategoryDistribution`, `KnownContext`, `Timestamp` |
-| 2 | [`src/cascade.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/src/cascade.rs) | Tier 0 `< 1 ms` rules, deadline multiplier, `urgency_to_tau_secs`, `SignalClassifier` port |
-| 3 | [`src/voc.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/src/voc.rs) | Pure `delay_loss`, `wake_cost`, `net_value`, `RuntimeState`, `WakeDecision` |
-| 4 | [`src/bucket.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/src/bucket.rs) | Leaky Integrate-and-Fire `PendingBucket`, burst integration, quiet-hours deferral |
-| 5 | [`src/calibrate.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/src/calibrate.rs) | Beta-Bernoulli `SourceStats`, asymmetric FN/FP updates, safety floor |
-| 6 | [`src/lease.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/src/lease.rs) | Durable `WakeLease`, order-independent `IdempotencyKey`, `WakeOutcome` |
-| 7 | [`src/store.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/src/store.rs) & [`src/engine.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/src/engine.rs) | `WakeStore` hexagonal port, `InMemoryWakeStore`, and `WakeEngine` façade |
-| — | [`src/sqlite.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/src/sqlite.rs) | Feature-gated `SqliteWakeStore` (WAL, foreign keys, `schema_migrations`) |
-| — | [`src/bin/bunyan-wake-mcp.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/src/bin/bunyan-wake-mcp.rs) | Feature-gated stdio JSON-RPC 2.0 MCP server (`6` tools) |
-| — | [`docs/CONCEPTS.md`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/docs/CONCEPTS.md) | Citations, established theory vs. heuristics, and honest failure boundaries |
-| — | [`docs/ADR-0001`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/docs/ADR-0001-wake-architecture.md) | Architectural Decision Record & accepted trade-offs |
-| — | [`tests/invariants.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-wake/tests/invariants.rs) | Mathematical invariant tests & verified article worked examples |
+| 1 | [`src/signal.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/src/signal.rs) | `ScopeId`, `TargetId`, `SourceKey`, `ChannelKind`, `CategoryDistribution`, `KnownContext`, `Timestamp` |
+| 2 | [`src/cascade.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/src/cascade.rs) | Tier 0 `< 1 ms` rules, deadline multiplier, `urgency_to_tau_secs`, `SignalClassifier` port |
+| 3 | [`src/voc.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/src/voc.rs) | Pure `delay_loss`, `wake_cost`, `net_value`, `RuntimeState`, `WakeDecision` |
+| 4 | [`src/bucket.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/src/bucket.rs) | Leaky Integrate-and-Fire `PendingBucket`, burst integration, quiet-hours deferral |
+| 5 | [`src/calibrate.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/src/calibrate.rs) | Beta-Bernoulli `SourceStats`, asymmetric FN/FP updates, safety floor |
+| 6 | [`src/lease.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/src/lease.rs) | Durable `WakeLease`, order-independent `IdempotencyKey`, `WakeOutcome` |
+| 7 | [`src/store.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/src/store.rs) & [`src/engine.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/src/engine.rs) | `WakeStore` hexagonal port, `InMemoryWakeStore`, and `WakeEngine` façade |
+| — | [`src/sqlite.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/src/sqlite.rs) | Feature-gated `SqliteWakeStore` (WAL, foreign keys, `schema_migrations`) |
+| — | [`src/bin/opensecond-wake-mcp.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/src/bin/opensecond-wake-mcp.rs) | Feature-gated stdio JSON-RPC 2.0 MCP server (`6` tools) |
+| — | [`docs/CONCEPTS.md`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/docs/CONCEPTS.md) | Citations, established theory vs. heuristics, and honest failure boundaries |
+| — | [`docs/ADR-0001`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/docs/ADR-0001-wake-architecture.md) | Architectural Decision Record & accepted trade-offs |
+| — | [`tests/invariants.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-wake/tests/invariants.rs) | Mathematical invariant tests & verified article worked examples |

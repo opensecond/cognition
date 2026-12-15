@@ -1,18 +1,18 @@
 ---
-title: "bunyan-compact: ضغط السياق وترتيب طبقات الذاكرة المؤقتة"
-crateName: "bunyan-compact"
-description: "شرح مبسّط لحزمة bunyan-compact: إخفاء مخرجات الأدوات القديمة، تنقية المعلومات الباطلة، خوارزمية الحقيبة، ترتيب KV-Cache في 4 طبقات، والاسترجاع من القرص."
+title: "opensecond-compact: ضغط السياق وترتيب طبقات الذاكرة المؤقتة"
+crateName: "opensecond-compact"
+description: "شرح مبسّط لحزمة opensecond-compact: إخفاء مخرجات الأدوات القديمة، تنقية المعلومات الباطلة، خوارزمية الحقيبة، ترتيب KV-Cache في 4 طبقات، والاسترجاع من القرص."
 date: 2026-12-05
 status: "live"
-repoPath: "crates/bunyan-compact"
+repoPath: "crates/opensecond-compact"
 lang: "ar"
 ---
 
 import Term from '../../components/Term.astro';
 
-`bunyan-compact` هي الركن الثالث في «بُنيان». بينما تنظّم [`bunyan-mnemonic`](../../mnemonic/) **الذاكرة البشرية** وقت قرب النسيان وتدير [`bunyan-revision`](../revision/) **الحقائق المتغيّرة** للنظام، تهتم `bunyan-compact` بـ **الذاكرة العاملة المحدودة لوكلاء البرمجة** في الجلسات الطويلة: ما الذي يبقى في نافذة الحوار الآن، وما الذي يخرج إلى ملف محفوظ على القرص مع بطاقة إشارة صغيرة، ومتى تُنظَّف القرارات الملغاة، ومتى يكون البدء بجلسة نظيفة أوفر من الاستمرار.
+`opensecond-compact` هي الركن الثالث في «OpenSecond Cognition». بينما تنظّم [`opensecond-mnemonic`](../../mnemonic/) **الذاكرة البشرية** وقت قرب النسيان وتدير [`opensecond-revision`](../revision/) **الحقائق المتغيّرة** للنظام، تهتم `opensecond-compact` بـ **الذاكرة العاملة المحدودة لوكلاء البرمجة** في الجلسات الطويلة: ما الذي يبقى في نافذة الحوار الآن، وما الذي يخرج إلى ملف محفوظ على القرص مع بطاقة إشارة صغيرة، ومتى تُنظَّف القرارات الملغاة، ومتى يكون البدء بجلسة نظيفة أوفر من الاستمرار.
 
-كل ما داخل [`crates/bunyan-compact`](https://github.com/aboudzein/bunyan/tree/main/crates/bunyan-compact) مبني كنواة Rust صافية من غير أي ملفات أو شبكة (`default = []`: البناء الافتراضي بلا إضافات)، ومع <Term id="cargo-feature-flag" lang="ar">خيارات التفعيل الاختيارية في Cargo</Term> تضاف قاعدة بيانات `SQLite` (قاعدة محلية في ملف واحد) عبر `sqlite` وخادم `MCP` (بروتوكول ربط الأدوات بالوكلاء عبر `stdio JSON-RPC 2.0`) عبر `mcp`.
+كل ما داخل [`crates/opensecond-compact`](https://github.com/opensecond/cognition/tree/main/crates/opensecond-compact) مبني كنواة Rust صافية من غير أي ملفات أو شبكة (`default = []`: البناء الافتراضي بلا إضافات)، ومع <Term id="cargo-feature-flag" lang="ar">خيارات التفعيل الاختيارية في Cargo</Term> تضاف قاعدة بيانات `SQLite` (قاعدة محلية في ملف واحد) عبر `sqlite` وخادم `MCP` (بروتوكول ربط الأدوات بالوكلاء عبر `stdio JSON-RPC 2.0`) عبر `mcp`.
 
 ---
 
@@ -77,7 +77,7 @@ flowchart TD
 
 يجب أن نكون واضحين بشأن **ما يقدر المحرّك على تعديله مباشرة وما لا يملكه**. عندما تشغّل وكيلًا عبر أداة خارجية مثل `claude --resume` (استئناف جلسة محفوظة)، لا تتحكم مكتبتك في ذاكرة المحادثة الوسطى بشكل عشوائي بين كل رسالة وأخرى:
 
-| السطح | داخل جلسة `--resume` النشطة | ما يتحكم فيه `bunyan-compact` فعليًا |
+| السطح | داخل جلسة `--resume` النشطة | ما يتحكم فيه `opensecond-compact` فعليًا |
 | --- | --- | --- |
 | **الجولات الوسطى القديمة** | مغلقة داخل سجل المزوّد، وتعديلها في المنتصف يكسر الذاكرة المؤقتة أصلًا | استبدال مخرجات الأدوات الكبيرة عند **نقطة عودة الأداة / `MCP`** قبل تضخيم السجل |
 | **القواعد الثابتة** | يجب أن تبقى متطابقة بايتًا ببايت منذ الجولة صفر | تثبيت الطبقة صفر `Frozen` عبر `--append-system-prompt` (بدون أي توقيت أو عدّاد متغيّر في البداية) |
@@ -94,7 +94,7 @@ flowchart TD
 
 أثبتت دراسة *The Complexity Trap* (مختبرات JetBrains وجامعة ميونخ التقنية، NeurIPS 2025) أن التضخم الأكبر في جلسات البرمجة يأتي من **`ToolOutput`** (نتائج الاختبارات وسجلات البناء ومخرجات البحث)، وليس من كلام المستخدم أو المساعد. مجرّد وضع بطاقة إشارة مكان مخرجات الأدوات الأقدم من نافذة $W$ خفّض التكلفة بنسبة **50–57%** بنفس الجودة أو أفضل—من غير استدعاء نموذج لغوي واحد.
 
-قارن هذا بأسلوب **LLMLingua** الذي يحذف كلمات من وسط الجمل حسب احتمالها اللغوي: هذا خطير مع الشيفرات لأن حذف `!=` أو `not` أو رقم منفذ يغيّر المعنى بالكامل. لذلك يستخدم `bunyan-compact` <Term id="observation-masking" lang="ar">إخفاء مخرجات الأدوات (`Observation Masking`)</Term> على مستوى العنصر الكامل فقط، مع بقاء النص الأصلي محفوظًا على القرص.
+قارن هذا بأسلوب **LLMLingua** الذي يحذف كلمات من وسط الجمل حسب احتمالها اللغوي: هذا خطير مع الشيفرات لأن حذف `!=` أو `not` أو رقم منفذ يغيّر المعنى بالكامل. لذلك يستخدم `opensecond-compact` <Term id="observation-masking" lang="ar">إخفاء مخرجات الأدوات (`Observation Masking`)</Term> على مستوى العنصر الكامل فقط، مع بقاء النص الأصلي محفوظًا على القرص.
 
 نعرّف نسبة التوفير في المرحلة الأولى $R_{\text{mask}}$ على سجل طوله الكلي $T_{\text{before}}$:
 
@@ -135,7 +135,7 @@ R_{\text{mask}} &= \frac{14{,}936}{24{,}000} = 0.622333\dots \approx \mathbf{62.
 \end{aligned}
 $$
 
-وتبقى السجلات الثلاثة (`log-t2`, `log-t5`, `log-t8`) محفوظة على القرص عبر `DiskPointer` وبصمة `SHA-256` لاستعادتها وقت الحاجة عبر `page_in`. *(مُتحقَّق في [`tests/invariants.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/tests/invariants.rs).)*
+وتبقى السجلات الثلاثة (`log-t2`, `log-t5`, `log-t8`) محفوظة على القرص عبر `DiskPointer` وبصمة `SHA-256` لاستعادتها وقت الحاجة عبر `page_in`. *(مُتحقَّق في [`tests/invariants.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/tests/invariants.rs).)*
 
 </details>
 
@@ -167,7 +167,7 @@ $$
 
 ---
 
-### صحّة المعلومة مقابل التشابه الدلالي (كيف تربط `bunyan-revision` مع `bunyan-compact`)
+### صحّة المعلومة مقابل التشابه الدلالي (كيف تربط `opensecond-revision` مع `opensecond-compact`)
 
 لماذا يخطئ البحث الدلالي (`semantic similarity`: مطابقة التشابه في المعنى) بعد تغيير قرار معماري في منتصف الجلسة؟
 
@@ -179,7 +179,7 @@ $$
 
 بالنسبة لمحرك بحث دلالي، تبدو `dec-alpha` و`obs-alpha-bench` **قريبة جدًا من الموضوع الحالي** لأنها تحوي نفس المصطلحات وأرقام الكمون! لكن إبقاءها في الجولة 23 يجعلها **مشتّتًا صريحًا يسبّب <Term id="context-rot" lang="ar">تدهور السياق</Term>**.
 
-يحلّ `bunyan-compact` هذا التحدي بدون ربط برمجي ثقيل: كل عنصر [`ContextItem`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/src/item.rs) يحمل معرّفات الحقائق المرتبطة به (`linked_claims`) وحالة صحة صريحة [`EpistemicState`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/src/item.rs). بمجرد وصول <Term id="supersession" lang="ar">استبدال</Term> أو <Term id="invalidation-event" lang="ar">إشعار سقوط صلاحية (`InvalidationEvent`)</Term> من [`bunyan-revision`](../revision/)، تنفّذ <Term id="epistemic-pruning" lang="ar">تنقية المعلومات الباطلة</Term> عبر `mark_epistemic`:
+يحلّ `opensecond-compact` هذا التحدي بدون ربط برمجي ثقيل: كل عنصر [`ContextItem`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/src/item.rs) يحمل معرّفات الحقائق المرتبطة به (`linked_claims`) وحالة صحة صريحة [`EpistemicState`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/src/item.rs). بمجرد وصول <Term id="supersession" lang="ar">استبدال</Term> أو <Term id="invalidation-event" lang="ar">إشعار سقوط صلاحية (`InvalidationEvent`)</Term> من [`opensecond-revision`](../revision/)، تنفّذ <Term id="epistemic-pruning" lang="ar">تنقية المعلومات الباطلة</Term> عبر `mark_epistemic`:
 
 | حالة الصحة (`EpistemicState`) | معامل الصلاحية $E(x)$ | التصرف في المرحلتين A وB |
 | --- | --- | --- |
@@ -206,7 +206,7 @@ $$
 - **لعبة الاختيار (`Selection Game`):** اختيار مجموعة عناصر $S \subseteq H$ **كما هي حرفيًا** ضمن ميزانية $B$، لحفظ الأرقام والشروط والرموز من أي تحريف.
 - **لعبة التوليد (`Generation Game`):** إعادة كتابة ملخصات نثرية، ما يوفّر مساحة إضافية على حساب الدقة الحرفية.
 
-يلعب `bunyan-compact` **لعبة الاختيار أولًا** عبر معادلة واضحة وشفافة [`KeepScoreBreakdown`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/src/score.rs):
+يلعب `opensecond-compact` **لعبة الاختيار أولًا** عبر معادلة واضحة وشفافة [`KeepScoreBreakdown`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/src/score.rs):
 
 $$
 \begin{aligned}
@@ -247,7 +247,7 @@ $$
    - $E = \mathbf{1.2},\ R = 1.0,\ W = 2.2,\ D = \max(2^{-12/12}, 0.75) = \mathbf{0.75},\ G = 1.0$
    - $V(D) = \mathbf{1.98}$، $\rho(D) = \mathbf{0.033}$، ويُثبّت كـ `ContestedBelief`.
 
-*(مُتحقَّق في `article_example_2_epistemic_vs_semantic_and_keep_score` داخل [`tests/invariants.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/tests/invariants.rs).)*
+*(مُتحقَّق في `article_example_2_epistemic_vs_semantic_and_keep_score` داخل [`tests/invariants.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/tests/invariants.rs).)*
 
 </details>
 
@@ -288,7 +288,7 @@ $$
 \sum_{x \in S} \text{tok}(x) \le B_{\text{rem}}
 $$
 
-لماذا لا يكفي الترتيب البسيط حسب الكثافة $\rho(x)$ وحدها؟ لأن عنصرًا صغيرًا جدًا كثيفًا قد يدخل ويمنع عنصرًا كبيرًا ذا قيمة عالية من الدخول في المساحة المتبقية! وفق طريقة مارتيلو وتوث (1990)، تنفّذ [`select_under_budget`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/src/score.rs) **<Term id="knapsack-selection" lang="ar">الجشع المعدّل (`Modified Density-Greedy`)</Term>**:
+لماذا لا يكفي الترتيب البسيط حسب الكثافة $\rho(x)$ وحدها؟ لأن عنصرًا صغيرًا جدًا كثيفًا قد يدخل ويمنع عنصرًا كبيرًا ذا قيمة عالية من الدخول في المساحة المتبقية! وفق طريقة مارتيلو وتوث (1990)، تنفّذ [`select_under_budget`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/src/score.rs) **<Term id="knapsack-selection" lang="ar">الجشع المعدّل (`Modified Density-Greedy`)</Term>**:
 
 $$
 S_{\text{chosen}} = \arg\max_{S \in \{S_{\text{greedy}},\, \{x_{\text{best}}\}\}} \sum_{x \in S} V(x)
@@ -316,7 +316,7 @@ $$
 
 الجشع العادي يرى $\rho(\text{tiny}) = 0.025 \gt 0.02222$ فيأخذ `tiny` (`2 tok`) ويبقى `88 < 90` فلا يدخل `anchor` وتضيع القيمة وتهبط إلى **`0.05`**. أمّا **Modified Greedy** فيفحص `{anchor}` وحده ($V = \mathbf{2.00}$)، ويُخرج `tiny` ليحقق فائدة أعلى بـ **$40.0\times$**!
 
-*(مُتحقَّق في `article_example_3_ib_knapsack_and_modified_greedy` داخل [`tests/invariants.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/tests/invariants.rs).)*
+*(مُتحقَّق في `article_example_3_ib_knapsack_and_modified_greedy` داخل [`tests/invariants.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/tests/invariants.rs).)*
 
 </details>
 
@@ -349,7 +349,7 @@ $$
 
 مزوّدات النماذج اللغوية تطابق الذاكرة المؤقتة **بايتًا ببايت من الحرف صفر**. تغيير رقم واحد أو توقيت متجدّد في أعلى النص يكسر التخزين المؤقت لكل ما بعده، ويجبرك على دفع رسوم إعادة الكتابة الكاملة.
 
-لذلك يفرض `bunyan-compact` <Term id="kv-cache-stratification" lang="ar">ترتيبًا صارمًا من 4 طبقات</Term> من البداية الثابتة (`Frozen`) إلى الذيل المتغيّر (`WakePacket`)، مع بصمة **FIPS 180-4 SHA-256** مدمجة (`PrefixFingerprint`) بلا أي مكتبات خارجية:
+لذلك يفرض `opensecond-compact` <Term id="kv-cache-stratification" lang="ar">ترتيبًا صارمًا من 4 طبقات</Term> من البداية الثابتة (`Frozen`) إلى الذيل المتغيّر (`WakePacket`)، مع بصمة **FIPS 180-4 SHA-256** مدمجة (`PrefixFingerprint`) بلا أي مكتبات خارجية:
 
 ```mermaid
 flowchart LR
@@ -415,7 +415,7 @@ flowchart TD
   - **`StratifiedWarm` (مرتبة دافئة):** **`$0.23850`** (**أرخص بـ $10.33\times$**).
   - **`ColdReset` (نقطة حفظ جديدة):** **`$0.09720`** (**أرخص بـ $25.35\times$** من المكسورة و**$2.45\times$** من الدافئة).
 
-*(مُتحقَّق في `article_example_4_kv_cache_breakeven_and_strategies` داخل [`tests/invariants.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/tests/invariants.rs).)*
+*(مُتحقَّق في `article_example_4_kv_cache_breakeven_and_strategies` داخل [`tests/invariants.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/tests/invariants.rs).)*
 
 </details>
 
@@ -443,7 +443,7 @@ flowchart TD
 
 ## 6. التبديل من القرص (`MemGPT Paging`) ونقاط الحفظ المضادّة للانجراف
 
-على نهج **MemGPT** (باكر وآخرون، 2023)، يتعامل `bunyan-compact` مع نافذة النموذج كذاكرة تشغيل سريعة ومحدودة (**`RAM`**)، ومع مخزن `CompactStore` (في الذاكرة أو في `SQLite`) كقرص صلب دائم (**`Disk`**):
+على نهج **MemGPT** (باكر وآخرون، 2023)، يتعامل `opensecond-compact` مع نافذة النموذج كذاكرة تشغيل سريعة ومحدودة (**`RAM`**)، ومع مخزن `CompactStore` (في الذاكرة أو في `SQLite`) كقرص صلب دائم (**`Disk`**):
 
 ```mermaid
 flowchart LR
@@ -461,7 +461,7 @@ flowchart LR
 
 ### متباينة معالجة البيانات ومنع انجراف التلخيص
 
-لماذا يبني `bunyan-compact` <Term id="anti-drift-checkpoint" lang="ar">نقاط الحفظ</Term> مباشرة من العناصر الخام—ويرفض تمامًا تلخيص ملخّص سابق؟
+لماذا يبني `opensecond-compact` <Term id="anti-drift-checkpoint" lang="ar">نقاط الحفظ</Term> مباشرة من العناصر الخام—ويرفض تمامًا تلخيص ملخّص سابق؟
 
 تكرار التلخيص فوق تلخيص سابق يكوّن سلسلة ماركوف $H \to Z_1 \to Z_2 \to \dots \to Z_g$. وبحسب **متباينة معالجة البيانات (`Data Processing Inequality`)**:
 
@@ -469,10 +469,10 @@ $$
 I(H; Y) \ge I(Z_1; Y) \ge I(Z_2; Y) \ge \dots \ge I(Z_g; Y)
 $$
 
-المعلومة التي تسقط في خطوة لا تعود أبدًا في الخطوة التالية، ومع الوقت تتشوّه الحدود الدقيقة ورموز الأخطاء إلى نص إنشائي عام. يمنع `bunyan-compact` هذا الانجراف بطريقتين:
+المعلومة التي تسقط في خطوة لا تعود أبدًا في الخطوة التالية، ومع الوقت تتشوّه الحدود الدقيقة ورموز الأخطاء إلى نص إنشائي عام. يمنع `opensecond-compact` هذا الانجراف بطريقتين:
 
-1. يجمّع [`compile_checkpoint`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/src/checkpoint.rs) الأقسام المنظمة مباشرة (`system_rules`، `active_constraints`، `open_conflicts`، `active_tasks`، `recent_turns`، `wake_packet`) مع فهرس <Term id="disk-pointer" lang="ar">`evicted_pointers`</Term>—**بصفر تلخيص نثري** كوضع افتراضي.
-2. وعند استخدام [`Summarizer`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/src/checkpoint.rs) اختياري (أو `DeterministicExtractiveSummarizer` بدون أي ذكاء اصطناعي)، تفرض [`validate_anti_drift`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/src/checkpoint.rs) شرط **`summary_generation == 0 && kind != ItemKind::Summary`** وترفض أي ملخّص متكرر بخطأ `CheckpointError::RecursiveSummaryDrift`.
+1. يجمّع [`compile_checkpoint`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/src/checkpoint.rs) الأقسام المنظمة مباشرة (`system_rules`، `active_constraints`، `open_conflicts`، `active_tasks`، `recent_turns`، `wake_packet`) مع فهرس <Term id="disk-pointer" lang="ar">`evicted_pointers`</Term>—**بصفر تلخيص نثري** كوضع افتراضي.
+2. وعند استخدام [`Summarizer`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/src/checkpoint.rs) اختياري (أو `DeterministicExtractiveSummarizer` بدون أي ذكاء اصطناعي)، تفرض [`validate_anti_drift`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/src/checkpoint.rs) شرط **`summary_generation == 0 && kind != ItemKind::Summary`** وترفض أي ملخّص متكرر بخطأ `CheckpointError::RecursiveSummaryDrift`.
 
 <details>
 <summary>مثال عملي بالأرقام (خطوة بخطوة)</summary>
@@ -505,17 +505,17 @@ $$
 
 ## 7. جولة عملية قابلة للتشغيل على 40 جولة
 
-شغّل المحاكاة الكاملة ([`crates/bunyan-compact/examples/walkthrough.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/examples/walkthrough.rs)) لتشاهد ضغط جلسة `Provider-Alpha` $\to$ `Provider-Beta` من `120,000` وحدة إلى `3,969`:
+شغّل المحاكاة الكاملة ([`crates/opensecond-compact/examples/walkthrough.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/examples/walkthrough.rs)) لتشاهد ضغط جلسة `Provider-Alpha` $\to$ `Provider-Beta` من `120,000` وحدة إلى `3,969`:
 
 ```bash
-cargo run -p bunyan-compact --example walkthrough
+cargo run -p opensecond-compact --example walkthrough
 ```
 
 المخرج الفعلي من التشغيل:
 
 ```text
 ========================================================================
-  bunyan-compact :: 40-Turn Provider-Reversal Compaction Walkthrough
+  opensecond-compact :: 40-Turn Provider-Reversal Compaction Walkthrough
 ========================================================================
 
 [Turn 40 Trigger Evaluation]
@@ -558,13 +558,13 @@ cargo run -p bunyan-compact --example walkthrough
 
 ## 8. قاعدة SQLite، وخادم MCP، ومهارة الوكيل
 
-مثل باقي أركان «بُنيان»، تتجمع كل محوّلات التخزين والبروتوكول داخل `crates/bunyan-compact/` خلف <Term id="cargo-feature-flag" lang="ar">خيارات التفعيل في Cargo</Term> ومربوطة عبر <Term id="hexagonal-port" lang="ar">واجهة الفصل `CompactStore`</Term>:
+مثل باقي أركان «OpenSecond Cognition»، تتجمع كل محوّلات التخزين والبروتوكول داخل `crates/opensecond-compact/` خلف <Term id="cargo-feature-flag" lang="ar">خيارات التفعيل في Cargo</Term> ومربوطة عبر <Term id="hexagonal-port" lang="ar">واجهة الفصل `CompactStore`</Term>:
 
 | خيار التفعيل | المحتوى | الاعتماديات الخارجية |
 | --- | --- | --- |
 | `default = []` | النواة الصافية بلا ملفات + `InMemoryCompactStore` (تخزين في الذاكرة) | `serde` و`thiserror` فقط (بصمة `SHA-256` مدمجة) |
 | `sqlite` | `SqliteCompactStore` (`src/sqlite.rs`): وضع `WAL` (كتابة سريعة وآمنة)، مفاتيح أجنبية `FKs`، جدول `schema_migrations`، وعزل `(scope, id)` | `rusqlite` (`bundled`)، `serde_json` |
-| `mcp` | `sqlite` + خادم `bunyan-compact-mcp` عبر `stdio JSON-RPC 2.0` (`--db`، `--scope`، 6 أدوات) + إضافة الوكيل ([`plugin/`](https://github.com/aboudzein/bunyan/tree/main/crates/bunyan-compact/plugin)) | نفس اعتماديات `sqlite` |
+| `mcp` | `sqlite` + خادم `opensecond-compact-mcp` عبر `stdio JSON-RPC 2.0` (`--db`، `--scope`، 6 أدوات) + إضافة الوكيل ([`plugin/`](https://github.com/opensecond/cognition/tree/main/crates/opensecond-compact/plugin)) | نفس اعتماديات `sqlite` |
 
 أدوات `MCP` المتاحة: `compact_append_item`، و`compact_mark_epistemic`، و`compact_evaluate_trigger`، و`compact_run`، و`compact_page_in`، و`compact_estimate_cache_cost`.
 
@@ -574,27 +574,27 @@ cargo run -p bunyan-compact --example walkthrough
 1. ابنِ البرنامج التنفيذي لـ `MCP` من جذر المشروع:
 
 ```bash
-cargo build --release -p bunyan-compact --features mcp
+cargo build --release -p opensecond-compact --features mcp
 ```
 
 2. سجّله في **Claude Code**:
 
 ```bash
-claude mcp add --transport stdio bunyan-compact \
-  --env BUNYAN_COMPACT_DB="$HOME/.bunyan/compact.db" \
-  --env BUNYAN_COMPACT_SCOPE="default" \
-  -- /path/to/bunyan/target/release/bunyan-compact-mcp
+claude mcp add --transport stdio opensecond-compact \
+  --env OPENSECOND_COMPACT_DB="$HOME/.opensecond-cognition/compact.db" \
+  --env OPENSECOND_COMPACT_SCOPE="default" \
+  -- /path/to/cognition/target/release/opensecond-compact-mcp
 ```
 
 3. أو في **Codex** (`~/.codex/config.toml`):
 
 ```toml
-[mcp_servers.bunyan_compact]
-command = "/path/to/bunyan/target/release/bunyan-compact-mcp"
-args = ["--db", "/home/<user>/.bunyan/compact.db", "--scope", "default"]
+[mcp_servers.opensecond_compact]
+command = "/path/to/cognition/target/release/opensecond-compact-mcp"
+args = ["--db", "/home/<user>/.opensecond-cognition/compact.db", "--scope", "default"]
 ```
 
-انسخ [`crates/bunyan-compact/plugin/SKILL.md`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/plugin/SKILL.md) إلى `.claude/skills/bunyan-compact/SKILL.md` (أو `~/.codex/skills/bunyan-compact/SKILL.md`) ليتّبع الوكيل ترتيب الطبقات الأربع ويستدعي `compact_page_in` تلقائيًا عند الحاجة.
+انسخ [`crates/opensecond-compact/plugin/SKILL.md`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/plugin/SKILL.md) إلى `.claude/skills/opensecond-compact/SKILL.md` (أو `~/.codex/skills/opensecond-compact/SKILL.md`) ليتّبع الوكيل ترتيب الطبقات الأربع ويستدعي `compact_page_in` تلقائيًا عند الحاجة.
 
 </details>
 
@@ -602,12 +602,12 @@ args = ["--db", "/home/<user>/.bunyan/compact.db", "--scope", "default"]
 
 ## 9. النظرية الثابتة مقابل التقديرات الهندسية — ومتى ينكسر النموذج؟
 
-يوضح كل ركن في «بُنيان» أين تنتهي البراهين العلمية وأين تبدأ التقديرات العملية وحدود النموذج:
+يوضح كل ركن في «OpenSecond Cognition» أين تنتهي البراهين العلمية وأين تبدأ التقديرات العملية وحدود النموذج:
 
 - **العلم الثابت:** *Context Rot* (Chroma، 2025)، *Lost in the Middle* (ليو وآخرون، 2023/2024)، *The Complexity Trap* لإخفاء المخرجات (NeurIPS 2025)، *Information Bottleneck* (1999)، *Data Processing Inequality* (2006)، نظرية الاختيار مقابل التوليد (2026)، الذاكرة الافتراضية `MemGPT` (2023)، خوارزمية الجشع المعدّل $\frac{1}{2}\text{-OPT}$ (1990)، وحسابات فواتير `KV-Cache`.
 - **اختيارات هندسية قابلة للتعديل:** نافذة الإخفاء `observation_window_turns = 10`، نصف العمر `half_life_turns = 12`، أرضية الحداثة الهيكلية `0.75`، تعزيز التعارضات `1.2`، أوزان أنواع العناصر، وتقدير الطول التقريبي `chars.div_ceil(4)`.
 - **أين ينكسر النموذج (حدود الصدق):**
-  1. **انقلاب القرارات بدون تحديث حالتها:** إذا لم يخبر النظامُ المحركَ أن المعلومة القديمة صارت `Superseded` أو `StaleDependent` (عبر `bunyan-revision` مثلًا)، فستبقى العناصر القديمة كـ `Active`.
+  1. **انقلاب القرارات بدون تحديث حالتها:** إذا لم يخبر النظامُ المحركَ أن المعلومة القديمة صارت `Superseded` أو `StaleDependent` (عبر `opensecond-revision` مثلًا)، فستبقى العناصر القديمة كـ `Active`.
   2. **امتلاء الميزانية بالعناصر المثبّتة:** إذا زاد مجموع `SystemRule` و`Contested` و`pinned` و`last_k_turns` عن `target_token_budget`، يضطر المحرك لإخراج المثبّتات الأقل أولوية إلى `dropped_pinned` كي يحافظ على الحد الصارم للميزانية.
   3. **إغلاق الجولات داخل `--resume`:** الغلاف الخارجي لا يعدّل الجولات الوسطى داخل جلسة بعيدة شغالة بدون كسر البادئة؛ لذا يعمل `MaskInPlace` عند نقاط العودة التي تملكها (`MCP` / `SDK`)، بينما يدير `ColdResetCheckpoint` حدود الجلسة.
   4. **تقدير عدد الوحدات (`tokens`):** ملفات `JSON` المضغوطة والنصوص غير اللاتينية مثل العربية تختلف عن معدل 4 أحرف لكل وحدة؛ استخدم `.with_tokens(n)` بالعدّ الدقيق متى كانت الميزانية ضيقة.
@@ -621,16 +621,16 @@ args = ["--db", "/home/<user>/.bunyan/compact.db", "--scope", "default"]
 
 | الترتيب | الوحدة | ما الذي تبحث عنه |
 | --- | --- | --- |
-| 1 | [`src/item.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/src/item.rs) | `ScopeId`، `SessionId`، `ItemId`، `ItemKind`، `CacheLayer`، `EpistemicState`، `DiskPointer`، وتوقيت `UTC` |
-| 2 | [`src/mask.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/src/mask.rs) | المرحلة A: إخفاء مخرجات الأدوات وتنقية الباطل مع حفظ المجموع |
-| 3 | [`src/score.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/src/score.rs) | معادلة `KeepScoreBreakdown` (`E * R * W * D * G`) + خوارزمية الحقيبة المعدّلة |
-| 4 | [`src/cache.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/src/cache.rs) | `StratifiedPrompt`، بصمة `SHA-256` الخالصة، `evaluate_trigger`، وحسابات التكلفة بالدولار |
-| 5 | [`src/checkpoint.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/src/checkpoint.rs) | بناء نقطة الحفظ `Checkpoint`، فحص `validate_anti_drift`، والملخّص الاستخراجي |
-| 6 | [`src/store.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/src/store.rs) | واجهة الفصل `CompactStore` والتخزين في الذاكرة `InMemoryCompactStore` |
-| 7 | [`src/engine.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/src/engine.rs) | الواجهة الرئيسية `CompactEngine<S>` لإنتاج `CompactionReceipt` و`page_in` |
-| — | [`src/sqlite.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/src/sqlite.rs) | مخزن `SqliteCompactStore` (وضع `WAL`، المفاتيح الأجنبية، وعزل المشاريع والمستخدمين) |
-| — | [`src/bin/bunyan-compact-mcp.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/src/bin/bunyan-compact-mcp.rs) | خادم `stdio JSON-RPC 2.0 MCP` (`6` أدوات) |
-| — | [`docs/CONCEPTS.md`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/docs/CONCEPTS.md) | المراجع العلمية كاملة، والحدود الصريحة للنموذج |
-| — | [`docs/ADR-0001`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/docs/ADR-0001-compact-architecture.md) | وثيقة القرار المعماري والمفاضلات |
-| — | [`tests/invariants.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/tests/invariants.rs) | اختبارات الثوابت الرياضية وكل الأمثلة الرقمية المذكورة هنا |
-| — | [`examples/walkthrough.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-compact/examples/walkthrough.rs) | محاكاة الـ 40 جولة وجدول تكلفة `KV-Cache` |
+| 1 | [`src/item.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/src/item.rs) | `ScopeId`، `SessionId`، `ItemId`، `ItemKind`، `CacheLayer`، `EpistemicState`، `DiskPointer`، وتوقيت `UTC` |
+| 2 | [`src/mask.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/src/mask.rs) | المرحلة A: إخفاء مخرجات الأدوات وتنقية الباطل مع حفظ المجموع |
+| 3 | [`src/score.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/src/score.rs) | معادلة `KeepScoreBreakdown` (`E * R * W * D * G`) + خوارزمية الحقيبة المعدّلة |
+| 4 | [`src/cache.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/src/cache.rs) | `StratifiedPrompt`، بصمة `SHA-256` الخالصة، `evaluate_trigger`، وحسابات التكلفة بالدولار |
+| 5 | [`src/checkpoint.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/src/checkpoint.rs) | بناء نقطة الحفظ `Checkpoint`، فحص `validate_anti_drift`، والملخّص الاستخراجي |
+| 6 | [`src/store.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/src/store.rs) | واجهة الفصل `CompactStore` والتخزين في الذاكرة `InMemoryCompactStore` |
+| 7 | [`src/engine.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/src/engine.rs) | الواجهة الرئيسية `CompactEngine<S>` لإنتاج `CompactionReceipt` و`page_in` |
+| — | [`src/sqlite.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/src/sqlite.rs) | مخزن `SqliteCompactStore` (وضع `WAL`، المفاتيح الأجنبية، وعزل المشاريع والمستخدمين) |
+| — | [`src/bin/opensecond-compact-mcp.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/src/bin/opensecond-compact-mcp.rs) | خادم `stdio JSON-RPC 2.0 MCP` (`6` أدوات) |
+| — | [`docs/CONCEPTS.md`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/docs/CONCEPTS.md) | المراجع العلمية كاملة، والحدود الصريحة للنموذج |
+| — | [`docs/ADR-0001`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/docs/ADR-0001-compact-architecture.md) | وثيقة القرار المعماري والمفاضلات |
+| — | [`tests/invariants.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/tests/invariants.rs) | اختبارات الثوابت الرياضية وكل الأمثلة الرقمية المذكورة هنا |
+| — | [`examples/walkthrough.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-compact/examples/walkthrough.rs) | محاكاة الـ 40 جولة وجدول تكلفة `KV-Cache` |

@@ -11,41 +11,41 @@ export const MODULE_META: Record<
   { crateName: string; enPath: string; arPath?: string }
 > = {
   mnemonic: {
-    crateName: 'bunyan-mnemonic',
+    crateName: 'opensecond-mnemonic',
     enPath: withBase('/mnemonic/'),
   },
   ground: {
-    crateName: 'bunyan-ground',
+    crateName: 'opensecond-ground',
     enPath: withBase('/ground/'),
     arPath: withBase('/ar/ground/'),
   },
   revision: {
-    crateName: 'bunyan-revision',
+    crateName: 'opensecond-revision',
     enPath: withBase('/revision/'),
     arPath: withBase('/ar/revision/'),
   },
   compact: {
-    crateName: 'bunyan-compact',
+    crateName: 'opensecond-compact',
     enPath: withBase('/compact/'),
     arPath: withBase('/ar/compact/'),
   },
   wake: {
-    crateName: 'bunyan-wake',
+    crateName: 'opensecond-wake',
     enPath: withBase('/wake/'),
     arPath: withBase('/ar/wake/'),
   },
   focus: {
-    crateName: 'bunyan-focus',
+    crateName: 'opensecond-focus',
     enPath: withBase('/focus/'),
     arPath: withBase('/ar/focus/'),
   },
   perceive: {
-    crateName: 'bunyan-perceive',
+    crateName: 'opensecond-perceive',
     enPath: withBase('/perceive/'),
     arPath: withBase('/ar/perceive/'),
   },
   scope: {
-    crateName: 'bunyan-scope',
+    crateName: 'opensecond-scope',
     enPath: withBase('/scope/'),
     arPath: withBase('/ar/scope/'),
   },

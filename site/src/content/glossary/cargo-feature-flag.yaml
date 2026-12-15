@@ -1,11 +1,11 @@
 en:
   title: "Cargo Feature Flag"
   short_intuition: "An opt-in Rust compile switch so callers only pay for heavy extras like SQLite or MCP servers when they ask for them."
-  real_life_example: "With default features (`default = []`), `bunyan-revision` compiles with only `serde` and `thiserror`; turning on `--features mcp` unlocks SQLite plus the JSON-RPC CLI binary."
+  real_life_example: "With default features (`default = []`), `opensecond-revision` compiles with only `serde` and `thiserror`; turning on `--features mcp` unlocks SQLite plus the JSON-RPC CLI binary."
   full_explanation: |
     A single crate often serves two very different audiences: a Rust library embedded inside a larger system that already owns persistence, and a standalone CLI or MCP server that needs bundled storage and a protocol binary out of the box.
 
-    Cargo feature flags let one crate deliver both cleanly without splitting repositories or forcing unwanted transitive dependencies. In Bunyan crates, `default = []` guarantees a tiny zero-I/O domain build (`serde`, `thiserror` only). Enabling `sqlite` compiles bundled `rusqlite` persistence, and enabling `mcp` turns on both `sqlite` and the stdio JSON-RPC 2.0 binary (`bunyan-revision-mcp`).
+    Cargo feature flags let one crate deliver both cleanly without splitting repositories or forcing unwanted transitive dependencies. In OpenSecond Cognition crates, `default = []` guarantees a tiny zero-I/O domain build (`serde`, `thiserror` only). Enabling `sqlite` compiles bundled `rusqlite` persistence, and enabling `mcp` turns on both `sqlite` and the stdio JSON-RPC 2.0 binary (`opensecond-revision-mcp`).
 
     Because CI compiles and tests `--no-default-features`, `--features sqlite`, and `--all-features`, every layer stays cleanly decoupled.
 
@@ -16,7 +16,7 @@ ar:
   full_explanation: |
     المكتبة الواحدة في Rust قد تخدم استخدامين مختلفين: إمّا كمحرك صافي يُدمج داخل برنامج أكبر يملك قاعدة بياناته أصلًا، أو كأداة جاهزة مع تخزين محلي وخادم بروتوكول للتشغيل الفوري.
 
-    تعطي **Cargo Feature Flags** (خيارات التفعيل في مدير حزم Rust) القدرة على تقديم الوجهين في حزمة واحدة. في كل ركن من أركان «بُنيان»، البناء الافتراضي `default = []` يعطي نواة نقية تمامًا بلا ملفات ولا شبكة. تفعيل `sqlite` يضيف التخزين الدائم في **SQLite** (قاعدة بيانات محلية في ملف واحد)، وتفعيل `mcp` يضيف فوقها خادم **MCP** (بروتوكول ربط الأدوات بالوكلاء عبر `stdio JSON-RPC 2.0`).
+    تعطي **Cargo Feature Flags** (خيارات التفعيل في مدير حزم Rust) القدرة على تقديم الوجهين في حزمة واحدة. في كل ركن من أركان «OpenSecond Cognition»، البناء الافتراضي `default = []` يعطي نواة نقية تمامًا بلا ملفات ولا شبكة. تفعيل `sqlite` يضيف التخزين الدائم في **SQLite** (قاعدة بيانات محلية في ملف واحد)، وتفعيل `mcp` يضيف فوقها خادم **MCP** (بروتوكول ربط الأدوات بالوكلاء عبر `stdio JSON-RPC 2.0`).
 
     وتضمن اختبارات التكامل التلقائي (`CI`) نجاح البناء بكل الحالات معًا: `--no-default-features` و`--features sqlite` و`--all-features`.
 

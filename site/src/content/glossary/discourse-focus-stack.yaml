@@ -5,7 +5,7 @@ en:
   full_explanation: |
     In **Grosz & Sidner (1986)** discourse theory, **attentional state** tracks which task currently owns foreground focus separately from the full plan graph.
 
-    Rather than keeping a single flat current-topic pointer (which drops paused work as soon as a side question arrives), `bunyan-focus` maintains an explicit stack with `push_focus`, `pop_focus`, `suspend_frame`, and `resume_frame`.
+    Rather than keeping a single flat current-topic pointer (which drops paused work as soon as a side question arrives), `opensecond-focus` maintains an explicit stack with `push_focus`, `pop_focus`, `suspend_frame`, and `resume_frame`.
 
     Pushing an urgent frame suspends the previous top frame cleanly (`Active -> Suspended`) without discarding its steps or turns, and completing the interruption automatically pops it and resumes the waiting parent goal underneath.
 
@@ -16,7 +16,7 @@ ar:
   full_explanation: |
     بحسب نظرية الخطاب لعالمتَي الحاسوب **غروس وسيدنر (1986)**، فإنّ «حالة الانتباه» (`Attentional State`) تتابع أيّ مهمة تتصدّر النقاش الآن بشكل مستقل عن بقية خطة العمل.
 
-    بدل استخدام مؤشّر واحد فقط يضيع بمجرّد فتح موضوع جانبي، يدير `bunyan-focus` **مكدّس تركيز (`Focus Stack`)** صريحًا بأربع عمليات واضحة: الدفع للأعلى (`push_focus`)، السحب عند الإتمام (`pop_focus`)، التجميد (`suspend_frame`)، والاستئناف (`resume_frame`).
+    بدل استخدام مؤشّر واحد فقط يضيع بمجرّد فتح موضوع جانبي، يدير `opensecond-focus` **مكدّس تركيز (`Focus Stack`)** صريحًا بأربع عمليات واضحة: الدفع للأعلى (`push_focus`)، السحب عند الإتمام (`pop_focus`)، التجميد (`suspend_frame`)، والاستئناف (`resume_frame`).
 
     عند وصول أمر طارئ يتجمّد المشروع السابق بأمان (`Active -> Suspended`) مع بقاء خطواته وجولاته محفوظة، وبمجرّد إغلاق الطارئ يعود المشروع الأصلي تلقائيًا إلى الواجهة دون أيّ نسيان.
 

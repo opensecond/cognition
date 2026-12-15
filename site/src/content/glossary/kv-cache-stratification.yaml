@@ -5,7 +5,7 @@ en:
   full_explanation: |
     LLM providers match key-value (`KV`) caches strictly byte-for-byte from token 0. Because cached reads (`$0.30/M`) cost **12.5x less** than uncached cache writes (`$3.75/M`) at default pricing, even a small timestamp edit near the top of a 60k-token prompt multiplies the bill by more than 10x.
 
-    `bunyan-compact` enforces four ordered cache layers: **Layer 0 `Frozen`** (system rules, schemas), **Layer 1 `Warm`** (active constraints, decisions, facts), **Layer 2 `Working`** (append-only recent turns and masked stubs), and **Layer 3 `WakePacket`** (per-turn dynamic cues at the very end).
+    `opensecond-compact` enforces four ordered cache layers: **Layer 0 `Frozen`** (system rules, schemas), **Layer 1 `Warm`** (active constraints, decisions, facts), **Layer 2 `Working`** (append-only recent turns and masked stubs), and **Layer 3 `WakePacket`** (per-turn dynamic cues at the very end).
 
     Each boundary is hashed with a pure-Rust FIPS 180-4 SHA-256 fingerprint (`PrefixFingerprint`), proving byte-for-byte that Layers 0–2 remain unchanged between turns whenever only `WakePacket` updates.
 
@@ -16,7 +16,7 @@ ar:
   full_explanation: |
     مزوّدات النماذج تحسب الذاكرة المؤقتة **KV-Cache** (حسابات المفاتيح والقيم الداخلية لنص البداية) بالمطابقة الحرفية التامة بدءًا من الحرف رقم صفر. وبما أن قراءة الذاكرة المؤقتة أرخص بـ **12.5 مرة** من إعادة كتابتها (`$0.30/M` مقابل `$3.75/M`)، فإن أي تعديل بسيط في البداية يضاعف الفاتورة أكثر من عشر مرات.
 
-    يفرض `bunyan-compact` أربع طبقات مرتّبة: **Layer 0 `Frozen`** (القواعد الثابتة والتعريفات)، ثم **Layer 1 `Warm`** (القيود والقرارات والحقائق النشطة)، ثم **Layer 2 `Working`** (الجولات الأخيرة وبطاقات الإشارة المخفية)، وأخيرًا **Layer 3 `WakePacket`** (التنبيهات المتغيّرة في الذيل فقط).
+    يفرض `opensecond-compact` أربع طبقات مرتّبة: **Layer 0 `Frozen`** (القواعد الثابتة والتعريفات)، ثم **Layer 1 `Warm`** (القيود والقرارات والحقائق النشطة)، ثم **Layer 2 `Working`** (الجولات الأخيرة وبطاقات الإشارة المخفية)، وأخيرًا **Layer 3 `WakePacket`** (التنبيهات المتغيّرة في الذيل فقط).
 
     كما يحسب `PrefixFingerprint` بصمة **SHA-256** (بصمة رقمية دقيقة) عند حدود كل طبقة، ليتحقق رياضيًا أن الطبقات `0..2` لم تتغيّر بايتًا واحدًا بين الجولات.
 

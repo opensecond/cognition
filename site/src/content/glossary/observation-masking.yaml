@@ -7,7 +7,7 @@ en:
 
     Unlike token-dropping techniques (such as LLMLingua) that delete individual words across prose and can silently break `!=`, port numbers, or flags, **Observation Masking** operates strictly at item granularity. Anything inside the recent sliding window `W` stays verbatim; older `ToolOutput` items over the size threshold turn into uniform stubs pointing to `DiskPointer` records.
 
-    In `bunyan-compact`, Stage A applies this deterministically (`default = []`, zero I/O) and conserves exact token accounting: `tokens_after + delta_mask + delta_epistemic == tokens_before`.
+    In `opensecond-compact`, Stage A applies this deterministically (`default = []`, zero I/O) and conserves exact token accounting: `tokens_after + delta_mask + delta_epistemic == tokens_before`.
 
 ar:
   title: "إخفاء مخرجات الأدوات القديمة (Observation Masking)"
@@ -18,7 +18,7 @@ ar:
 
     وعلى عكس حذف الكلمات المتفرّقة داخل الجمل—الذي قد يشطب رمز `!=` أو رقم منفذ مهم—يعمل أسلوب **Observation Masking** (إخفاء المخرجات القديمة) على مستوى العنصر الكامل فقط: العناصر داخل النافذة الحديثة `W` تبقى كما هي حرفيًا، والعناصر الأقدم والأكبر من الحدّ تتحوّل إلى سطر إشارة (`stub`) مربوط بسجل `DiskPointer` (مؤشّر قرص يحفظ النص الأصلي).
 
-    في `bunyan-compact`، تنفّذ المرحلة الأولى `Stage A` هذا الإجراء بشكل حتمي بالكامل وبصفر عمليات إدخال وإخراج، مع معادلة حسابية دقيقة: مجموع الوحدات المتبقية والمخفية يساوي تمامًا المجموع الأصلي.
+    في `opensecond-compact`، تنفّذ المرحلة الأولى `Stage A` هذا الإجراء بشكل حتمي بالكامل وبصفر عمليات إدخال وإخراج، مع معادلة حسابية دقيقة: مجموع الوحدات المتبقية والمخفية يساوي تمامًا المجموع الأصلي.
 
 related:
   - disk-pointer

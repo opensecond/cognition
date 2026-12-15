@@ -1,18 +1,18 @@
 ---
-title: "bunyan-focus: مكدّس التركيز الحواري، والتوجيه اللزج، وتعبئة السياق MCKP"
-crateName: "bunyan-focus"
-description: "شرح مبسّط لحزمة bunyan-focus: مكدّس التركيز (Focus Stack)، والتوجيه اللزج ثلاثي القرارات Sticky-CRP، وتنشيط ACT-R، ومخطط المهام المزدوج DAG، وتعبئة السياق MCKP."
+title: "opensecond-focus: مكدّس التركيز الحواري، والتوجيه اللزج، وتعبئة السياق MCKP"
+crateName: "opensecond-focus"
+description: "شرح مبسّط لحزمة opensecond-focus: مكدّس التركيز (Focus Stack)، والتوجيه اللزج ثلاثي القرارات Sticky-CRP، وتنشيط ACT-R، ومخطط المهام المزدوج DAG، وتعبئة السياق MCKP."
 date: 2026-12-06
 status: "live"
-repoPath: "crates/bunyan-focus"
+repoPath: "crates/opensecond-focus"
 lang: "ar"
 ---
 
 import Term from '../../components/Term.astro';
 
-`bunyan-focus` هي الركن السادس في منظومة «بُنيان». فبينما تضغط [`bunyan-compact`](../compact/) النصوص الطويلة وتقرّر [`bunyan-wake`](../wake/) *متى* يستيقظ المساعد، تحافظ `bunyan-focus` على **ترابط انتباه المحادثة**: تعرف أيّ مهمة تتصدّر النقاش الآن، تمنع الملاحظات الجانبية العابرة من تلويث قائمة المهام، تحترم موانع الترتيب بين الخطوات، وتضغط الذاكرة في سياق محدود دون نسيان المهام المعلّقة.
+`opensecond-focus` هي الركن السادس في منظومة «OpenSecond Cognition». فبينما تضغط [`opensecond-compact`](../compact/) النصوص الطويلة وتقرّر [`opensecond-wake`](../wake/) *متى* يستيقظ المساعد، تحافظ `opensecond-focus` على **ترابط انتباه المحادثة**: تعرف أيّ مهمة تتصدّر النقاش الآن، تمنع الملاحظات الجانبية العابرة من تلويث قائمة المهام، تحترم موانع الترتيب بين الخطوات، وتضغط الذاكرة في سياق محدود دون نسيان المهام المعلّقة.
 
-تعمل الحزمة [`crates/bunyan-focus`](https://github.com/aboudzein/bunyan/tree/main/crates/bunyan-focus) كنواة Rust نقية بدون ملفات أو شبكة (`default = []`: البناء الافتراضي الخالص)، خلف <Term id="hexagonal-port" lang="ar">منافذ سداسية (`Hexagonal Ports`)</Term> مع <Term id="cargo-feature-flag" lang="ar">خيارات تفعيل اختيارية</Term> لحفظ الحالة في `SQLite` (ملف قاعدة بيانات محلي) وتشغيل خادم `MCP` (بروتوكول ربط الأدوات بالوكلاء عبر `stdio`).
+تعمل الحزمة [`crates/opensecond-focus`](https://github.com/opensecond/cognition/tree/main/crates/opensecond-focus) كنواة Rust نقية بدون ملفات أو شبكة (`default = []`: البناء الافتراضي الخالص)، خلف <Term id="hexagonal-port" lang="ar">منافذ سداسية (`Hexagonal Ports`)</Term> مع <Term id="cargo-feature-flag" lang="ar">خيارات تفعيل اختيارية</Term> لحفظ الحالة في `SQLite` (ملف قاعدة بيانات محلي) وتشغيل خادم `MCP` (بروتوكول ربط الأدوات بالوكلاء عبر `stdio`).
 
 ---
 
@@ -60,7 +60,7 @@ import Term from '../../components/Term.astro';
 - **فقدان ذاكرة الخيوط (`Thread Amnesia`):** القصّ الزمني البسيط يحتفظ بآخر السجلات الطويلة ويحذف تمامًا المهمة الكبيرة المعلّقة، تاركًا بقايا مشوّشة تسبّب <Term id="context-rot" lang="ar">تعفّن السياق (`Context Rot`)</Term>.
 
 <figure class="focus-figure">
-<svg class="focus-svg" viewBox="0 0 720 260" role="img" aria-label="مقارنة بين السياق المسطّح ومكدس التركيز المنظّم في bunyan-focus">
+<svg class="focus-svg" viewBox="0 0 720 260" role="img" aria-label="مقارنة بين السياق المسطّح ومكدس التركيز المنظّم في opensecond-focus">
   <rect x="8" y="10" width="334" height="240" rx="10" fill="var(--bg)" stroke="var(--border)" stroke-width="1.5" />
   <text x="175" y="36" text-anchor="middle" fill="var(--text)" font-size="13.5" font-weight="700">محادثة مسطّحة + قصّ تقليدي</text>
   <rect x="24" y="52" width="302" height="32" rx="6" fill="var(--bg-soft)" stroke="var(--border)" stroke-dasharray="4 3" />
@@ -74,7 +74,7 @@ import Term from '../../components/Term.astro';
   <text x="175" y="218" text-anchor="middle" fill="var(--muted)" font-size="11">النتيجة: نسيان الخيوط المعلّقة وضياع الحواجز</text>
 
   <rect x="378" y="10" width="334" height="240" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.8" />
-  <text x="545" y="36" text-anchor="middle" fill="var(--accent)" font-size="13.5" font-weight="700">ذاكرة bunyan-focus المنظّمة</text>
+  <text x="545" y="36" text-anchor="middle" fill="var(--accent)" font-size="13.5" font-weight="700">ذاكرة opensecond-focus المنظّمة</text>
   <rect x="394" y="52" width="302" height="44" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.3" />
   <text x="545" y="71" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">مكدّس التركيز: Hotfix (نشط) فوق Release v2 (معلّق)</text>
   <text x="545" y="88" text-anchor="middle" fill="var(--muted)" font-size="11">إغلاق الطارئ يعيد المهمة السابقة تلقائيًا</text>
@@ -85,7 +85,7 @@ import Term from '../../components/Term.astro';
   <rect x="394" y="198" width="302" height="36" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
   <text x="545" y="220" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="600">MCKP يحفظ كل المهام الحيّة داخل 260 وحدة</text>
 </svg>
-<figcaption>شكل ١: القصّ الزمني المسطّح ينسى المهام المعلّقة ويتخبّط مع الشطحات، بينما يفصل bunyan-focus بين المكدّس والمرشّحات والتعبئة الذكية.</figcaption>
+<figcaption>شكل ١: القصّ الزمني المسطّح ينسى المهام المعلّقة ويتخبّط مع الشطحات، بينما يفصل opensecond-focus بين المكدّس والمرشّحات والتعبئة الذكية.</figcaption>
 </figure>
 
 ---
@@ -350,13 +350,13 @@ $$
 
 ## ٦. الميزات الاختيارية وأدوات MCP وحدود الصدق
 
-توفر الحزمة في البناء الافتراضي (`default = []`) نواة بدون أي ملفات أو شبكة (`serde` و`thiserror` فقط)، بينما تضيف `sqlite` حفظ اللقطات عبر `SqliteFocusStore` (`WAL` وعزل متعدد المستأجرين عبر `scope`)، وتضيف `mcp` خادم `bunyan-focus-mcp` عبر `stdio` بست أدوات (`focus_create_frame`, `focus_route_turn`, `focus_transition`, `focus_update_dag`, `focus_pack_context`, `focus_inspect`).
+توفر الحزمة في البناء الافتراضي (`default = []`) نواة بدون أي ملفات أو شبكة (`serde` و`thiserror` فقط)، بينما تضيف `sqlite` حفظ اللقطات عبر `SqliteFocusStore` (`WAL` وعزل متعدد المستأجرين عبر `scope`)، وتضيف `mcp` خادم `opensecond-focus-mcp` عبر `stdio` بست أدوات (`focus_create_frame`, `focus_route_turn`, `focus_transition`, `focus_update_dag`, `focus_pack_context`, `focus_inspect`).
 
 <details>
 <summary>مقتطف Rust وخريطة ملفات الحزمة</summary>
 
 ```rust
-use bunyan_focus::{FocusEngine, FocusFrame, ScopeId, Timestamp, TurnRecord};
+use opensecond_focus::{FocusEngine, FocusFrame, ScopeId, Timestamp, TurnRecord};
 
 let scope = ScopeId::new("workspace");
 let t0 = Timestamp::from_ymd_hms(2026, 12, 6, 9, 0, 0);
@@ -374,7 +374,7 @@ let _ = engine.route_turn(TurnRecord::new(
 ))?;
 let packed = engine.pack_context(220, t0.plus_mins(3))?;
 assert!(packed.used_tokens <= 220);
-# Ok::<(), bunyan_focus::FocusError>(())
+# Ok::<(), opensecond_focus::FocusError>(())
 ```
 
 1. `src/frame.rs`: المعرّفات والأطر والخطوات والحواف والجولات والمرشّحات واللقطات.

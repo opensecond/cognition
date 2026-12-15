@@ -9,7 +9,7 @@ en:
 
     Intuitively, each term `(1 - c)` represents the chance a signal is wrong. Assuming the signals fail independently, the probability that *both* failed is `(1 - c1)(1 - c2)`, so the chance at least one is right is one minus that product.
 
-    One important boundary called out in Bunyan's docs: Noisy-OR assumes **independent evidence**. Echoing the same rumor through three forwarded messages inflates confidence artificially unless duplicates are deduplicated upstream.
+    One important boundary called out in OpenSecond Cognition's docs: Noisy-OR assumes **independent evidence**. Echoing the same rumor through three forwarded messages inflates confidence artificially unless duplicates are deduplicated upstream.
 
 ar:
   title: "دمج الثقة بمعادلة Noisy-OR"

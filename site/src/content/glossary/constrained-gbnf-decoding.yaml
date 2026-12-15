@@ -5,7 +5,7 @@ en:
   full_explanation: |
     Small `1B–2B` local language models understand conversational intent well enough to tag tone and facts, yet fail unpredictably on formatting when left unconstrained: wrapping JSON in markdown backticks, chatting before `{`, or hallucinating extra enum names.
 
-    `bunyan-perceive` exports a `llama.cpp`-compatible `GBNF` (GGML BNF) grammar directly from the same canonical Rust variant arrays used to build Draft 2020-12 JSON Schema and `serde` deserialization. At every decoding step, the sampler masks out logits for tokens that cannot continue a valid `CandidateLift`, guaranteeing strict wire compliance before verification even begins.
+    `opensecond-perceive` exports a `llama.cpp`-compatible `GBNF` (GGML BNF) grammar directly from the same canonical Rust variant arrays used to build Draft 2020-12 JSON Schema and `serde` deserialization. At every decoding step, the sampler masks out logits for tokens that cannot continue a valid `CandidateLift`, guaranteeing strict wire compliance before verification even begins.
 
 ar:
   title: "التوليد المقيَّد بقواعد GBNF (Constrained GBNF Decoding)"
@@ -14,7 +14,7 @@ ar:
   full_explanation: |
     النماذج المحلية الصغيرة تفهم نبرة الحديث ومعناه، لكنها تفشل كثيرًا في التنسيق عندما تُترك حرة: قد تضيف علامات ```json أو جملًا ترحيبية قبل القوس `{` أو تخترع قيمًا غير موجودة في الواجهة.
 
-    تولّد حزمة `bunyan-perceive` قواعد `GBNF` متوافقة مع `llama.cpp` من نفس قوائم القيم المستخدمة في `serde` و`JSON Schema`. أثناء التوليد، يحجب المفسّر أي رمز يكسر البنية المطلوبة، فتخرج النتيجة مطابقة للبروتوكول بنسبة `100%` دائمًا.
+    تولّد حزمة `opensecond-perceive` قواعد `GBNF` متوافقة مع `llama.cpp` من نفس قوائم القيم المستخدمة في `serde` و`JSON Schema`. أثناء التوليد، يحجب المفسّر أي رمز يكسر البنية المطلوبة، فتخرج النتيجة مطابقة للبروتوكول بنسبة `100%` دائمًا.
 
 related:
   - sans-io-perception

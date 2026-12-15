@@ -7,7 +7,7 @@ en:
 
     A host must combine it with an access check before it packs context. A sound rule is containment: a source may feed a reader only when `viewers(source) ⊇ viewers(reader)`. A Thread with an outside guest, for example, should get only its own Card and anchor, not the Cards above it.
 
-    `bunyan-scope` deliberately knows nothing about people, so the host filters `readable_nodes` first and only then calls `assemble_context`.
+    `opensecond-scope` deliberately knows nothing about people, so the host filters `readable_nodes` first and only then calls `assemble_context`.
 
 ar:
   title: "احتواء الجمهور (Audience Containment)"
@@ -18,7 +18,7 @@ ar:
 
     على المضيف أن يجمعها مع فحص صلاحيات قبل أن يبني السياق. القاعدة السليمة هي الاحتواء: يغذّي المصدرُ القارئَ فقط إذا كان `viewers(source) ⊇ viewers(reader)`. فالخيط الذي فيه ضيف من الخارج مثلًا يحصل على بطاقته ورسالة المرساة فقط، لا على البطاقات التي فوقه.
 
-    `bunyan-scope` لا يعرف شيئًا عن الأشخاص عن قصد، فيصفّي المضيف `readable_nodes` أولًا ثم يستدعي `assemble_context`.
+    `opensecond-scope` لا يعرف شيئًا عن الأشخاص عن قصد، فيصفّي المضيف `readable_nodes` أولًا ثم يستدعي `assemble_context`.
 
 related:
   - space

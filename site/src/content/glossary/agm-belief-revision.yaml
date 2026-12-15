@@ -7,7 +7,7 @@ en:
 
     A naive system obeys the unconditional *Success postulate*: whichever write arrives last automatically overwrites the database. Real-world agents cannot afford that, because a noisy LLM inference or stale cache ping would erase a signed release fact.
 
-    `bunyan-revision` draws on **Non-Prioritized Belief Revision** (Sven Ove Hansson, 1999) alongside AGM's epistemic entrenchment ordering: new claims are weighed against incumbents before replacing them, every transition is non-destructive, and withdrawals contract cleanly without silent corruption.
+    `opensecond-revision` draws on **Non-Prioritized Belief Revision** (Sven Ove Hansson, 1999) alongside AGM's epistemic entrenchment ordering: new claims are weighed against incumbents before replacing them, every transition is non-destructive, and withdrawals contract cleanly without silent corruption.
 
 ar:
   title: "تحديث الحقائق بقواعد AGM (AGM Belief Revision)"
@@ -18,7 +18,7 @@ ar:
 
     الأنظمة البسيطة تتبع قاعدة «من وصل أخيرًا يكتب فوق الجميع» (`Success postulate`: قبول آخر تحديث بلا نقاش). لكن في وكلاء البرمجة، هذا خطر لأن تخمينًا ضعيفًا من نموذج لغوي قد يمحو رقم إصدار موثّقًا فقط لأنه وصل متأخرًا.
 
-    لذلك يجمع `bunyan-revision` بين قواعد **AGM** وبين المراجعة التي تفحص المصدر أولًا (**Non-Prioritized Belief Revision** لهانسون 1999): يُقاس وزن كل معلومة جديدة أمام المعلومة الحالية قبل السماح بالاستبدال، ويُحفظ السجل التاريخي كاملًا دون حذف.
+    لذلك يجمع `opensecond-revision` بين قواعد **AGM** وبين المراجعة التي تفحص المصدر أولًا (**Non-Prioritized Belief Revision** لهانسون 1999): يُقاس وزن كل معلومة جديدة أمام المعلومة الحالية قبل السماح بالاستبدال، ويُحفظ السجل التاريخي كاملًا دون حذف.
 
 related:
   - epistemic-entrenchment

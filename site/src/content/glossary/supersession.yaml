@@ -5,7 +5,7 @@ en:
   full_explanation: |
     In destructive CRUD systems, updating a field overwrites the old row and erases evidence that anyone ever relied on it. Supersession replaces that erasure with an explicit state transition: the older claim moves from `Active` to `Superseded`, receives a `superseded_at` transaction timestamp, and closes its `valid_until` boundary.
 
-    Supersession happens in `bunyan-revision` for two clean reasons: either an incoming claim has strictly higher `Authority` rank, or it represents genuine forward valid-time succession (`new.valid_from > old.valid_from` on an open-ended functional slot under `allow_equal_authority_succession`).
+    Supersession happens in `opensecond-revision` for two clean reasons: either an incoming claim has strictly higher `Authority` rank, or it represents genuine forward valid-time succession (`new.valid_from > old.valid_from` on an open-ended functional slot under `allow_equal_authority_succession`).
 
     Because the older claim stays in the ledger with a closing timestamp, historical queries still work and the Doyle TMS engine can walk every downstream dependency that relied on the retired fact.
 
@@ -16,9 +16,9 @@ ar:
   full_explanation: |
     في أنظمة **CRUD** التقليدية، تعديل صف (`UPDATE`) يمسح القيمة القديمة ويمحي أثر من كان يعتمد عليها. أمّا **Supersession** (الاستبدال التاريخي غير المتلف) فيحوّل المعلومة القديمة من `Active` (نشطة) إلى `Superseded` (مُستبدَلة)، ويسجل وقت الاستبدال `superseded_at` ويغلق نهاية صلاحيتها `valid_until`.
 
-    يحدث الاستبدال في `bunyan-revision` لسببين واضحين فقط: إمّا أن المعلومة الجديدة جاية من مصدر أعلى رتبة (`Authority`)، أو أنها تقدّم زمني طبيعي للأمام (`new.valid_from > old.valid_from`) على خانة مفتوحة النهاية.
+    يحدث الاستبدال في `opensecond-revision` لسببين واضحين فقط: إمّا أن المعلومة الجديدة جاية من مصدر أعلى رتبة (`Authority`)، أو أنها تقدّم زمني طبيعي للأمام (`new.valid_from > old.valid_from`) على خانة مفتوحة النهاية.
 
-    وببقاء القديمة في السجل مع تاريخ إغلاقها، تظل الاستعلامات التاريخية دقيقة، ويستطيع محرك تتبع الاعتمادية إخطار كل مهمة تأثرت بهذا التغيير—كما يخرجها `bunyan-compact` فورًا من سياق الوكيل.
+    وببقاء القديمة في السجل مع تاريخ إغلاقها، تظل الاستعلامات التاريخية دقيقة، ويستطيع محرك تتبع الاعتمادية إخطار كل مهمة تأثرت بهذا التغيير—كما يخرجها `opensecond-compact` فورًا من سياق الوكيل.
 
 related:
   - bitemporal

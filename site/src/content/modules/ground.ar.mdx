@@ -1,18 +1,18 @@
 ---
-title: "bunyan-ground: توحيد الكيانات والصفات (EDC) وتثبيت الزمن بتوقيت UTC"
-crateName: "bunyan-ground"
-description: "شرح مبسّط لحزمة bunyan-ground: ربط المفاتيح الحتمي، رسم السياق والمرادفات، بوابة بايز الثلاثية، الانقسام القابل للتراجع، توحيد الأفعال EDC، وجبر الفترات الزمنية."
+title: "opensecond-ground: توحيد الكيانات والصفات (EDC) وتثبيت الزمن بتوقيت UTC"
+crateName: "opensecond-ground"
+description: "شرح مبسّط لحزمة opensecond-ground: ربط المفاتيح الحتمي، رسم السياق والمرادفات، بوابة بايز الثلاثية، الانقسام القابل للتراجع، توحيد الأفعال EDC، وجبر الفترات الزمنية."
 date: 2026-12-06
 status: "live"
-repoPath: "crates/bunyan-ground"
+repoPath: "crates/opensecond-ground"
 lang: "ar"
 ---
 
 import Term from '../../components/Term.astro';
 
-حزمة `bunyan-ground` هي الركن الخاص **بالتوحيد والتثبيت** داخل «بُنيان»، وتقف مباشرة قبل حزمة المراجعة [`bunyan-revision`](../revision/). فقبل أن يكتشف النظام أي تناقض بين حقيقتين داخل <Term id="canonical-claim-slot" lang="ar">عنوان المعلومة الموحّد (`SlotKey`)</Term>، لا بد أن تتفق كل الجمل الواردة على ثلاثة أمور واضحة: **من** هو الشيء المقصود، **وما** اسم الصفة الموحّد، **وما** الفترة الزمنية الدقيقة بتوقيت `UTC` (التوقيت العالمي).
+حزمة `opensecond-ground` هي الركن الخاص **بالتوحيد والتثبيت** داخل «OpenSecond Cognition»، وتقف مباشرة قبل حزمة المراجعة [`opensecond-revision`](../revision/). فقبل أن يكتشف النظام أي تناقض بين حقيقتين داخل <Term id="canonical-claim-slot" lang="ar">عنوان المعلومة الموحّد (`SlotKey`)</Term>، لا بد أن تتفق كل الجمل الواردة على ثلاثة أمور واضحة: **من** هو الشيء المقصود، **وما** اسم الصفة الموحّد، **وما** الفترة الزمنية الدقيقة بتوقيت `UTC` (التوقيت العالمي).
 
-كل الشيفرة في [`crates/bunyan-ground`](https://github.com/aboudzein/bunyan/tree/main/crates/bunyan-ground) مبنية بلغة Rust صافية بلا أي اتصال شبكة أو ملفات (`default = []`: البناء الافتراضي الخفيف)، ومعها <Term id="hexagonal-port" lang="ar">واجهات فصل سداسية (`Hexagonal Ports`)</Term> و<Term id="cargo-feature-flag" lang="ar">خيارات تفعيل اختيارية</Term> تفتح قاعدة بيانات `SQLite` (ملف محلي) وخادم `MCP` (أدوات ربط للوكلاء عبر `stdio`) عند الحاجة.
+كل الشيفرة في [`crates/opensecond-ground`](https://github.com/opensecond/cognition/tree/main/crates/opensecond-ground) مبنية بلغة Rust صافية بلا أي اتصال شبكة أو ملفات (`default = []`: البناء الافتراضي الخفيف)، ومعها <Term id="hexagonal-port" lang="ar">واجهات فصل سداسية (`Hexagonal Ports`)</Term> و<Term id="cargo-feature-flag" lang="ar">خيارات تفعيل اختيارية</Term> تفتح قاعدة بيانات `SQLite` (ملف محلي) وخادم `MCP` (أدوات ربط للوكلاء عبر `stdio`) عند الحاجة.
 
 ---
 
@@ -41,7 +41,7 @@ import Term from '../../components/Term.astro';
 
 - **٠٪ دمج خاطئ** بين بيئة الإنتاج وبيئة التجربة أو بين المهندسَين المتشابهين بالاسم.
 - **١٠٠٪ استعادة نظيفة** عند تصحيح مجموعة مختلطة مع الحفاظ على الجمل الغامضة بدون تخمين.
-- **حقائق `GroundedClaim` موحّدة** وإشعارات انقسام `SlotSplitEvent` جاهزة مباشرة لمحرك المراجعة `bunyan-revision`.
+- **حقائق `GroundedClaim` موحّدة** وإشعارات انقسام `SlotSplitEvent` جاهزة مباشرة لمحرك المراجعة `opensecond-revision`.
 
 </div>
 
@@ -49,7 +49,7 @@ import Term from '../../components/Term.astro';
 
 ## ١. المرحلة صفر (`Stage 0 ExternalKey`): لا تخمّن ما دمت تملك مفتاحًا رسميًا
 
-التخمين الإحصائي أو الذكاء الاصطناعي بطيء وعرضة لأخطاء تشابه الحروف. لذلك تبدأ [`external_key.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-ground/src/external_key.rs) قبل كل الحسابات الأخرى:
+التخمين الإحصائي أو الذكاء الاصطناعي بطيء وعرضة لأخطاء تشابه الحروف. لذلك تبدأ [`external_key.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-ground/src/external_key.rs) قبل كل الحسابات الأخرى:
 
 - **تطابق `(kind, value)` + توافق نوع الكيان `EntityType`:** ربط فوري ومؤكّد (`Must-Link`) من دون استدعاء أي مُقيّم (`scorer_invoked = false`).
 - **تعارض مفتاح حصري أو نوع الكيان:** اختلاف القيمة في مفتاح `exclusive` (مثل بيئة `production` مقابل `demo`) أو تعارض نوع الكيان (مثل `Person` إنسان مقابل `Service` خدمة برمجية) يضع فورًا قيد <Term id="must-link-cannot-link" lang="ar">منع دائم (`Cannot-Link`)</Term>.
@@ -72,7 +72,7 @@ flowchart TD
 
 ## ٢. الرسمان المنفصلان: فصل روابط السياق عن مجموعات المرادفات
 
-استنادًا إلى نموذج <Term id="collective-entity-resolution" lang="ar">تمييز الكيانات الجماعي عبر الشبكة</Term> (**باتاشاريا وغيتور 2007**)، تفصل `bunyan-ground` العمل بين رسمين مستقلين:
+استنادًا إلى نموذج <Term id="collective-entity-resolution" lang="ar">تمييز الكيانات الجماعي عبر الشبكة</Term> (**باتاشاريا وغيتور 2007**)، تفصل `opensecond-ground` العمل بين رسمين مستقلين:
 
 ١. **رسم السياق والعلاقات (`ContextGraph`):** يسجّل من يعمل مع من ومن يشغّل أي خدمة (`owns -> repo:checkout-api`). ويقيس التقارب بين الجيران بنسبة **Jaccard** (نسبة المشترك على الكل) ومعامل <Term id="adamic-adar" lang="ar">أداميك-أدار (`Adamic-Adar`)</Term> (**أداميك وأدار 2003**) الذي يعطي وزنًا كبيرًا للرابط النادر ويخفف أثر القنوات العامة المزدحمة:
 
@@ -105,7 +105,7 @@ $$
 4. **أثر القناة العامة `#general` (`deg = 20`) مقابل مستودع خاص (`deg = 2`):**
    - المستودع الخاص يعطي `1.4427`، بينما القناة المزدحمة تعطي `1 / ln(20) = 0.3338` (أقل من الرُبع!).
 
-*(كل هذه الأرقام مُتحقّقة داخل [`examples/walkthrough.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-ground/examples/walkthrough.rs) و[`tests/invariants.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-ground/tests/invariants.rs).)*
+*(كل هذه الأرقام مُتحقّقة داخل [`examples/walkthrough.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-ground/examples/walkthrough.rs) و[`tests/invariants.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-ground/tests/invariants.rs).)*
 
 </details>
 
@@ -208,7 +208,7 @@ $$
 | --- | --- | --- |
 | `default = []` | النواة الصافية كاملة (`Stage 0`، الرسمان، بوابة بايز، التجميع، `EDC`، الزمن، والذاكرة) | `serde` و`thiserror` فقط |
 | `sqlite` | `SqliteGroundStore` (`WAL`، قيود المفاتيح، `schema_migrations`، وعزل المستأجرين) | `rusqlite` (`bundled`) و`serde_json` |
-| `mcp` | `sqlite` + خادم `bunyan-ground-mcp` (`6` أدوات عبر `stdio JSON-RPC 2.0`) ودليل [`plugin/`](https://github.com/aboudzein/bunyan/tree/main/crates/bunyan-ground/plugin) | نفس `sqlite` |
+| `mcp` | `sqlite` + خادم `opensecond-ground-mcp` (`6` أدوات عبر `stdio JSON-RPC 2.0`) ودليل [`plugin/`](https://github.com/opensecond/cognition/tree/main/crates/opensecond-ground/plugin) | نفس `sqlite` |
 
 الأدوات الستّ المكشوفة للوكلاء: `ground_ingest`، و`ground_split`، و`ground_merge`، و`ground_feedback`، و`ground_lookup`، و`ground_inspect`.
 
@@ -223,14 +223,14 @@ $$
 
 | الخطوة | الملف | الدور |
 | --- | --- | --- |
-| ١ | [`src/mention.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-ground/src/mention.rs) | المعرّفات الموحّدة، المفاتيح الخارجية، الإشارات، الأقطاب، وتقويم `Timestamp` |
-| ٢ | [`src/ports.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-ground/src/ports.rs) | واجهات `MentionExtractor` و`PairScorer` و`PredicateMatcher` والمنفّذات الحتمية |
-| ٣ | [`src/external_key.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-ground/src/external_key.rs) | بوابة المرحلة صفر `ExternalKey` + الانقسام التلقائي عند تضارب مفتاح حصري |
-| ٤ | [`src/graph.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-ground/src/graph.rs) | رسم السياق `ContextGraph` (`Jaccard` و`Adamic-Adar`) ورسم المرادفات `AliasGraph` |
-| ٥ | [`src/gate.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-ground/src/gate.rs) | بوابة بايز الثلاثية وإيصالات القرار ومعايرة `ECE` الحية |
-| ٦ | [`src/cluster.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-ground/src/cluster.rs) | التجميع الترابطي القابل للتراجع وخطط الدمج والفصل بالعبارات |
-| ٧ | [`src/predicate.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-ground/src/predicate.rs) | حلقة `EDC` وقفل نوع الخانة وتصفية التخمينات |
-| ٨ | [`src/temporal.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-ground/src/temporal.rs) | تثبيت العبارات النسبية بتوقيت `UTC` وعلاقات ألين الـ ١٣ |
-| ٩ | [`src/handshake.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-ground/src/handshake.rs) | عقود الربط النظيفة مع `bunyan-revision` (`GroundedClaim`, `SlotSplitEvent`) |
-| ١٠ | [`src/store.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-ground/src/store.rs) و[`src/engine.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-ground/src/engine.rs) | منفذ التخزين `GroundStore`، والمخزن بالذاكرة، وواجهة المحرّك الكاملة `GroundEngine` |
-| — | [`tests/benchmark.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-ground/tests/benchmark.rs) | ٣٢ اختبارًا عدائيًا (٠٪ دمج خاطئ للمفاتيح المحظورة و١٠٠٪ نجاح الفصل) |
+| ١ | [`src/mention.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-ground/src/mention.rs) | المعرّفات الموحّدة، المفاتيح الخارجية، الإشارات، الأقطاب، وتقويم `Timestamp` |
+| ٢ | [`src/ports.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-ground/src/ports.rs) | واجهات `MentionExtractor` و`PairScorer` و`PredicateMatcher` والمنفّذات الحتمية |
+| ٣ | [`src/external_key.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-ground/src/external_key.rs) | بوابة المرحلة صفر `ExternalKey` + الانقسام التلقائي عند تضارب مفتاح حصري |
+| ٤ | [`src/graph.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-ground/src/graph.rs) | رسم السياق `ContextGraph` (`Jaccard` و`Adamic-Adar`) ورسم المرادفات `AliasGraph` |
+| ٥ | [`src/gate.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-ground/src/gate.rs) | بوابة بايز الثلاثية وإيصالات القرار ومعايرة `ECE` الحية |
+| ٦ | [`src/cluster.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-ground/src/cluster.rs) | التجميع الترابطي القابل للتراجع وخطط الدمج والفصل بالعبارات |
+| ٧ | [`src/predicate.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-ground/src/predicate.rs) | حلقة `EDC` وقفل نوع الخانة وتصفية التخمينات |
+| ٨ | [`src/temporal.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-ground/src/temporal.rs) | تثبيت العبارات النسبية بتوقيت `UTC` وعلاقات ألين الـ ١٣ |
+| ٩ | [`src/handshake.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-ground/src/handshake.rs) | عقود الربط النظيفة مع `opensecond-revision` (`GroundedClaim`, `SlotSplitEvent`) |
+| ١٠ | [`src/store.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-ground/src/store.rs) و[`src/engine.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-ground/src/engine.rs) | منفذ التخزين `GroundStore`، والمخزن بالذاكرة، وواجهة المحرّك الكاملة `GroundEngine` |
+| — | [`tests/benchmark.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-ground/tests/benchmark.rs) | ٣٢ اختبارًا عدائيًا (٠٪ دمج خاطئ للمفاتيح المحظورة و١٠٠٪ نجاح الفصل) |

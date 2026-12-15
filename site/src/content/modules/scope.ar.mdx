@@ -1,18 +1,18 @@
 ---
-title: "bunyan-scope: شجرة المحادثات المتجذّرة في المساحات، وبطاقات النطاق، وسياق الإقلاع"
-crateName: "bunyan-scope"
-description: "شرح مبسّط لحزمة bunyan-scope: شجرة تبدأ من المساحات، فيها قنوات مسطّحة وخيوط ومهام محدودة، وبطاقات من 1,500 حرف، وروابط نوعية، وقواعد قراءة، وخطة ملخّص صاعد، وسياق إقلاع ضمن ميزانية."
+title: "opensecond-scope: شجرة المحادثات المتجذّرة في المساحات، وبطاقات النطاق، وسياق الإقلاع"
+crateName: "opensecond-scope"
+description: "شرح مبسّط لحزمة opensecond-scope: شجرة تبدأ من المساحات، فيها قنوات مسطّحة وخيوط ومهام محدودة، وبطاقات من 1,500 حرف، وروابط نوعية، وقواعد قراءة، وخطة ملخّص صاعد، وسياق إقلاع ضمن ميزانية."
 date: 2026-12-15
 status: "live"
-repoPath: "crates/bunyan-scope"
+repoPath: "crates/opensecond-scope"
 lang: "ar"
 ---
 
 import Term from '../../components/Term.astro';
 
-`bunyan-scope` هي الركن الثامن في «بُنيان». فبينما تتابع [`bunyan-focus`](../focus/) أيّ موضوع يملك الانتباه *داخل* محادثة واحدة، وتضغط [`bunyan-compact`](../compact/) سجلّ محادثة واحدة، تكون `bunyan-scope` **الخريطة بين المحادثات**: أيّ محادثة تقع تحت أيّ محادثة، وماذا تقرأ كلٌّ منها من الأخرى، ومن يسمع بالنتيجة حين تنتهي مهمة، وماذا تحتاج جلسة جديدة تمامًا أن تعرف في أول جولة.
+`opensecond-scope` هي الركن الثامن في «OpenSecond Cognition». فبينما تتابع [`opensecond-focus`](../focus/) أيّ موضوع يملك الانتباه *داخل* محادثة واحدة، وتضغط [`opensecond-compact`](../compact/) سجلّ محادثة واحدة، تكون `opensecond-scope` **الخريطة بين المحادثات**: أيّ محادثة تقع تحت أيّ محادثة، وماذا تقرأ كلٌّ منها من الأخرى، ومن يسمع بالنتيجة حين تنتهي مهمة، وماذا تحتاج جلسة جديدة تمامًا أن تعرف في أول جولة.
 
-كل ما داخل [`crates/bunyan-scope`](https://github.com/aboudzein/bunyan/tree/main/crates/bunyan-scope) نواة Rust نقية بلا ملفات ولا شبكة ولا ساعة ولا حالة عامة، واعتمادياتها `serde` و`thiserror` فقط. وعلى خلاف أخواتها ليس فيها خيار `sqlite` ولا `mcp`: فالشجرة مجرّد نظرة على صفوف يخزّنها المضيف أصلًا، ومخزن ثانٍ سيبتعد عن الأول مع الوقت.
+كل ما داخل [`crates/opensecond-scope`](https://github.com/opensecond/cognition/tree/main/crates/opensecond-scope) نواة Rust نقية بلا ملفات ولا شبكة ولا ساعة ولا حالة عامة، واعتمادياتها `serde` و`thiserror` فقط. وعلى خلاف أخواتها ليس فيها خيار `sqlite` ولا `mcp`: فالشجرة مجرّد نظرة على صفوف يخزّنها المضيف أصلًا، ومخزن ثانٍ سيبتعد عن الأول مع الوقت.
 
 ---
 
@@ -75,7 +75,7 @@ import Term from '../../components/Term.astro';
   <text x="545" y="226" text-anchor="middle" fill="var(--muted)" font-size="11">وكل غرفة ترث سياق Main.</text>
 
   <rect x="8" y="10" width="334" height="240" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.8" />
-  <text x="175" y="36" text-anchor="middle" fill="var(--accent)" font-size="13.5" font-weight="700">bunyan-scope: الجذور هي المساحات</text>
+  <text x="175" y="36" text-anchor="middle" fill="var(--accent)" font-size="13.5" font-weight="700">opensecond-scope: الجذور هي المساحات</text>
   <rect x="132" y="52" width="196" height="30" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
   <text x="230" y="71" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="600">مساحة شخصية (الرئيسية: main)</text>
   <rect x="20" y="52" width="100" height="30" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -99,7 +99,7 @@ import Term from '../../components/Term.astro';
   <text x="70" y="157" text-anchor="middle" fill="var(--text)" font-size="10.5">مهمة release-notes</text>
   <text x="175" y="236" text-anchor="middle" fill="var(--muted)" font-size="11">القنوات مسطّحة؛ والعمق في الخيوط والمهام.</text>
 </svg>
-<figcaption>الشكل 1: الجذر الواحد المفروض لا يترك مكانًا لمساحة ثانية؛ أمّا bunyan-scope فتبدأ الشجرة من المساحات، وتُبقي القنوات مسطّحة، وتضع العمق في النطاقات المحدودة.</figcaption>
+<figcaption>الشكل 1: الجذر الواحد المفروض لا يترك مكانًا لمساحة ثانية؛ أمّا opensecond-scope فتبدأ الشجرة من المساحات، وتُبقي القنوات مسطّحة، وتضع العمق في النطاقات المحدودة.</figcaption>
 </figure>
 
 ---
@@ -242,7 +242,7 @@ flowchart LR
 - `informs_recipients`: كل نطاق يُخبره المصدر، ما عدا المصدر والأب؛
 - `link_recipients`: كل نطاق ينتظر المصدر، وكل نطاق يُخبره، ما عدا المصدر والأب.
 
-القائمتان مرتّبتان وبلا تكرار. هذا يشبه تجميع حالة العمل في هيكل تقسيم العمل، مع إضافة الحواف الجانبية لمخطط الاعتماديات (قارنه بـ <Term id="weighted-progress-rollup" lang="ar">الجمع التراكمي الموزون</Term> في `bunyan-focus`، الذي يجمع *كم تقدّمنا*، لا *من يسمع*).
+القائمتان مرتّبتان وبلا تكرار. هذا يشبه تجميع حالة العمل في هيكل تقسيم العمل، مع إضافة الحواف الجانبية لمخطط الاعتماديات (قارنه بـ <Term id="weighted-progress-rollup" lang="ar">الجمع التراكمي الموزون</Term> في `opensecond-focus`، الذي يجمع *كم تقدّمنا*، لا *من يسمع*).
 
 ---
 
@@ -260,7 +260,7 @@ flowchart TD
   F --> G["6. Recent messages: newest max_recents, shown oldest first"]
 ```
 
-هو ملء جشع حسب فئة الأولوية، لا حقيبة ظهر مثالية (قارنه بـ <Term id="knapsack-selection" lang="ar">الاختيار بالحقيبة</Term> في `bunyan-compact`): البطاقة الأعلى في الترتيب أهمّ دائمًا من أي شيء تحتها، فالترتيب الجشع هو الصحيح هنا، والنتيجة ثابتة. تُقصّ البطاقات بـ `...` إن لم تتّسع؛ أمّا سطور الرسائل والبطاقات المرتبطة فتدخل كاملة أو لا تدخل، لأن نصف رسالة يضلّل أكثر من رسالة غائبة.
+هو ملء جشع حسب فئة الأولوية، لا حقيبة ظهر مثالية (قارنه بـ <Term id="knapsack-selection" lang="ar">الاختيار بالحقيبة</Term> في `opensecond-compact`): البطاقة الأعلى في الترتيب أهمّ دائمًا من أي شيء تحتها، فالترتيب الجشع هو الصحيح هنا، والنتيجة ثابتة. تُقصّ البطاقات بـ `...` إن لم تتّسع؛ أمّا سطور الرسائل والبطاقات المرتبطة فتدخل كاملة أو لا تدخل، لأن نصف رسالة يضلّل أكثر من رسالة غائبة.
 
 `Budget::default()` تعني `8,000` حرف، و`8` بطاقات مرتبطة، وسلسلة مرساة من `8` أسطر، و`20` رسالة حديثة. و`Budget::boot()` نفسها مع `max_recents = 0`: **أول جولة** في الجلسة تحمل البطاقات بلا الرسائل الحديثة، لأن سجلّ الجلسة يأتي بعدها. والثبات مهمّ هنا: الذاكرة المؤقتة للطلب عند المزوّد تعمل على البداية، فنفس حالة النطاق يجب أن تعطي نفس البايتات، وإلّا دفعت كل إعادة تشغيل ثمن الطلب كاملًا (انظر <Term id="prefix-stability" lang="ar">ثبات البداية</Term>).
 
@@ -293,7 +293,7 @@ Linked scopes:
 ## 8. ربط الحزمة بمضيف
 
 ```rust
-use bunyan_scope::{Budget, LinkKind, Lifetime, Parent, ScopeNode, ScopeTree};
+use opensecond_scope::{Budget, LinkKind, Lifetime, Parent, ScopeNode, ScopeTree};
 
 let tree: ScopeTree<&str, u32> = ScopeTree::with_homes(
     [
@@ -331,8 +331,8 @@ assert_eq!(Budget::boot().max_recents, 0);
 4. **الأحرف تقريب للوحدات النصية:** الحرف ليس وحدة نصية (`token`)، والنسبة تختلف بين الكتابات. فمن لديه حدّ صارم بالوحدات النصية يضبط `max_chars` من نسبة مقيسة للغاته.
 5. **الملء الجشع قد يترك مساحة فارغة:** البطاقة المرتبطة الطويلة التي لا تتّسع تُذكر باسمها ولا تُقصّ، حتى لو كانت بطاقة أقصر بعدها ستتّسع جزئيًا.
 
-جاهز لقراءة الشيفرة؟ اتبع الجولة المرقّمة داخل [`crates/bunyan-scope/src/lib.rs`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-scope/src/lib.rs)، واقرأ [`CONCEPTS.md`](https://github.com/aboudzein/bunyan/blob/main/crates/bunyan-scope/docs/CONCEPTS.md)، أو شغّل مثال التشغيل:
+جاهز لقراءة الشيفرة؟ اتبع الجولة المرقّمة داخل [`crates/opensecond-scope/src/lib.rs`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-scope/src/lib.rs)، واقرأ [`CONCEPTS.md`](https://github.com/opensecond/cognition/blob/main/crates/opensecond-scope/docs/CONCEPTS.md)، أو شغّل مثال التشغيل:
 
 ```bash
-cargo run -p bunyan-scope --example walkthrough
+cargo run -p opensecond-scope --example walkthrough
 ```
