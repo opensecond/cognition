@@ -2,7 +2,7 @@
 
 **Human concept memory and active recall** — written to be read like an engineering textbook and embedded as a zero-framework Rust crate.
 
-Companion visual explainer & math walkthrough: **[bunyan.craftnotes.dev/mnemonic/](https://bunyan.craftnotes.dev/mnemonic/)**
+Companion visual explainer & math walkthrough: **[opensecond.github.io/cognition/mnemonic/](https://opensecond.github.io/cognition/mnemonic/)**
 
 ## Reading Map (Start Here)
 

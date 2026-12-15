@@ -2,7 +2,7 @@
 
 **Zero-I/O discourse focus & task working-memory engine** — combining a Grosz & Sidner discourse focus stack, Sticky-CRP 3-way turn routing with provisional candidate promotion, `ACT-R` base-level + spreading activation, a dual `Precedence` + `Dominance` task DAG, and exact 4-tier `MCKP` context packing under strict token budgets (plus optional `sqlite` storage and `mcp` stdio server).
 
-Companion visual explainer & mathematical walkthrough: **[bunyan.craftnotes.dev/focus/](https://bunyan.craftnotes.dev/focus/)**
+Companion visual explainer & mathematical walkthrough: **[opensecond.github.io/cognition/focus/](https://opensecond.github.io/cognition/focus/)**
 
 ---
 

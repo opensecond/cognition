@@ -2,7 +2,7 @@
 
 **Zero-I/O, Space-rooted conversation Scope tree**: ongoing Channels and bounded Threads and Tasks, Scope Cards (`<= 1,500` characters), typed sideways links (`depends_on`, `informs`, `relates_to`), structural read rules, roll-up targets, and budgeted boot context packing, generic over the host's own ids.
 
-Companion visual explainer: **[bunyan.craftnotes.dev/scope/](https://bunyan.craftnotes.dev/scope/)**
+Companion visual explainer: **[opensecond.github.io/cognition/scope/](https://opensecond.github.io/cognition/scope/)**
 
 ---
 

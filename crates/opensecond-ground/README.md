@@ -2,7 +2,7 @@
 
 **Zero-I/O entity, relation, predicate (`EDC`), and UTC temporal grounding** — featuring a deterministic Stage 0 `ExternalKey` fast-path, dual graphs (`ContextGraph` + `AliasGraph`), a calibrated 3-way Bayes risk gate, reversible correlation clustering, and Cargo feature-gated SQLite storage (`sqlite`) + an MCP stdio server (`mcp`).
 
-Companion visual explainer & mathematical walkthrough: **[bunyan.craftnotes.dev/ground/](https://bunyan.craftnotes.dev/ground/)**
+Companion visual explainer & mathematical walkthrough: **[opensecond.github.io/cognition/ground/](https://opensecond.github.io/cognition/ground/)**
 
 ---
 

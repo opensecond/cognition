@@ -2,7 +2,7 @@
 //! `opensecond-compact`.
 //!
 //! Every numeric worked example and self-practice check published in
-//! `site/src/content/modules/compact.mdx` is pinned by an exact assertion here.
+//! the explainer at <https://opensecond.github.io/cognition/compact/> is pinned by an exact assertion here.
 
 use opensecond_compact::{
     CacheLayer, CachePricing, CheckpointError, CompactEngine, CompactRequest,

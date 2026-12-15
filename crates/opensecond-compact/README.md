@@ -2,7 +2,7 @@
 
 **Pure zero-I/O context compaction engine** — deterministic observation masking, epistemic belief-revision pruning, information-bottleneck knapsack selection, 4-layer KV-cache stratification, and lossless MemGPT disk paging, with Cargo feature-gated SQLite persistence (`sqlite`) and a stdio MCP server (`mcp`).
 
-Companion visual explainer & worked mathematical walkthrough: **[bunyan.craftnotes.dev/compact/](https://bunyan.craftnotes.dev/compact/)**
+Companion visual explainer & worked mathematical walkthrough: **[opensecond.github.io/cognition/compact/](https://opensecond.github.io/cognition/compact/)**
 
 ---
 
