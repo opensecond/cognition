@@ -40,4 +40,5 @@ jobs:
       - run: cargo run -p opensecond-wake --example walkthrough
       - run: cargo run -p opensecond-focus --example walkthrough
       - run: cargo run -p opensecond-perceive --example walkthrough
+      - run: cargo run -p opensecond-route --example walkthrough
       - run: cargo run -p opensecond-scope --example walkthrough

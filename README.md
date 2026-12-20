@@ -22,6 +22,7 @@ Each crate ships a zero-I/O core by default; most add optional `sqlite` and `mcp
 | [`opensecond-wake`](crates/opensecond-wake) | **Live** | 3-tier salience cascade, Value of Computation gating, leaky integrate-and-fire coalescing, online `NO_REPLY` calibration, and durable leases (+ optional `sqlite` & `mcp` server) | [opensecond.github.io/cognition/wake/](https://opensecond.github.io/cognition/wake/) |
 | [`opensecond-focus`](crates/opensecond-focus) | **Live** | Discourse focus stack (Grosz & Sidner), Sticky-CRP 3-way routing + candidate promotion, `ACT-R` activation, dual `Precedence`/`Dominance` DAGs, and 4-tier `MCKP` context packing (+ optional `sqlite` & `mcp` server) | [opensecond.github.io/cognition/focus/](https://opensecond.github.io/cognition/focus/) |
 | [`opensecond-perceive`](crates/opensecond-perceive) | **Live** | Sans-I/O bilingual perception: constrained `GBNF` grammar export, verbatim UTF-8 byte-span checks, decision-token logprob calibration, strict Track A mutation gating, and typed 4-way fan-out (+ optional `sqlite` & `mcp` server) | [opensecond.github.io/cognition/perceive/](https://opensecond.github.io/cognition/perceive/) |
+| [`opensecond-route`](crates/opensecond-route) | **Live** | Zero-I/O, clock-free 5-stage generic routing kernel: DIFC `TrustLattice` with compile-time `Admissible<A>` proof token, deterministic `RuleTable`, pluggable `SemanticScorer`/`CascadeScorer` + pure-Rust `CentroidScorer`, split-conformal abstention, and privacy-monotone online calibration (zero-I/O core only) | [opensecond.github.io/cognition/route/](https://opensecond.github.io/cognition/route/) |
 | [`opensecond-scope`](crates/opensecond-scope) | **Live** | Space-rooted conversation Scope tree: flat ongoing Channels, bounded Threads and Tasks, Scope Cards (`<= 1,500` chars), typed `depends_on` / `informs` / `relates_to` links, structural read rules, roll-up targets, and budgeted boot context packing (zero-I/O core only) | [opensecond.github.io/cognition/scope/](https://opensecond.github.io/cognition/scope/) |
 | `opensecond-provenance` | Planned | Claim lineage, excerpt grounding, and verifiable citation graphs | — |
 
@@ -64,6 +65,9 @@ cargo run -p opensecond-focus --example walkthrough
 
 # Run the bilingual constrained-GBNF, mutation-gating, and decision-token calibration walkthrough for opensecond-perceive
 cargo run -p opensecond-perceive --example walkthrough
+
+# Run the 3-call-site DIFC trust lattice, cascade scorer, conformal abstention, and bandit calibration walkthrough for opensecond-route
+cargo run -p opensecond-route --example walkthrough
 
 # Run the Space-rooted Scope tree, typed links, roll-up, and boot context walkthrough for opensecond-scope
 cargo run -p opensecond-scope --example walkthrough

@@ -1,0 +1,21 @@
+[package]
+name = "opensecond-route"
+description = "Zero-I/O, clock-free 5-stage routing and decision kernel: DIFC TrustLattice with compile-time Admissible<A> proof token, deterministic RuleTable, pluggable SemanticScorer/CascadeScorer with pure-Rust CentroidScorer, split-conformal abstention, and privacy-monotone online calibration."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true
