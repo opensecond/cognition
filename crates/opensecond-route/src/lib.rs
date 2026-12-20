@@ -24,6 +24,14 @@
 //!    [`BanditCalibrator`] with Schmitt-trigger hysteresis proposals targeting Stage 1 only.
 //! 6. **Orchestrator — [`engine`] (`src/engine.rs`):** [`DecisionEngine`] returning a full
 //!    auditable [`DecisionTrace<A>`] for every call.
+//! 7. **Agent routing — [`agent`] (`src/agent.rs`):** Space-scoped [`AgentProfile`]s in an
+//!    [`AgentRoster`], the private-constructor [`AgentTarget`] proof for directly addressed
+//!    agents, and [`AskOncePrompt`] / [`LearnedBinding`] turning a user's once-only pick into a
+//!    deterministic Stage 1 rule.
+//! 8. **Adaptive ladder — [`cascade`] (`src/cascade.rs`):** [`CascadedScorer`] running Tier 0
+//!    [`MicroCpuEmbed`], Tier 1 [`LocalNeuralCascade`] (tie-breaker only on ambiguous conformal
+//!    sets) under a [`HardwareBudget`], then the Tier 2 [`LowResourceFallback`] whose
+//!    `CloudFastTriage` arm needs a [`CloudTriageTicket`] that no local-only label can mint.
 //!
 //! The crate performs zero I/O, reads no clock (`now_ms` is always an argument), and depends only
 //! on `serde` and `thiserror`.
@@ -82,16 +90,29 @@
 //! assert_eq!(trace.pruned_by_privacy.len(), 1);
 //! ```
 
+pub mod agent;
 pub mod calibrator;
+pub mod cascade;
 pub mod conformal;
 pub mod engine;
 pub mod lattice;
 pub mod rules;
 pub mod scorer;
 
+pub use agent::{
+    AgentProfile, AgentRefusal, AgentRoster, AgentRoutingContext, AgentTarget, AskOncePrompt,
+    BindingKey, BindingScope, LEARNED_RULE_PRIORITY, LearnError, LearnedBinding, SpaceCandidates,
+    SpaceId, TrustScope,
+};
 pub use calibrator::{
     BanditCalibrator, BetaPosterior, CalibrationUpdate, FeedbackEvent, HysteresisConfig,
     PromotionTarget, RulePromotionProposal, wilson_lower_bound,
+};
+pub use cascade::{
+    CascadeOutcome, CascadeRequest, CascadeTrace, CascadedScorer, CloudRefusal, CloudTriageSink,
+    CloudTriageTicket, DecidedBy, DeviceRejection, FallbackNote, FnEncoder, HardwareBudget,
+    LocalNeuralCascade, LowResourceFallback, MicroCpuEmbed, PairedDevice, QuantizedEmbedding,
+    QueryEncoder, RouterTier, SkipReason, TieBreaker, TierStatus, TierStep, cosine_similarity_i8,
 };
 pub use conformal::{AbstainReason, ConformalError, ConformalVerdict, SplitConformalGate};
 pub use engine::{DecisionEngine, DecisionPath, DecisionTrace, RouteOutcome, RouteRequest};

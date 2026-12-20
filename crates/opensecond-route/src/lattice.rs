@@ -80,6 +80,17 @@ impl<P: Ord> TrustLabel<P> {
             cloud_allowed,
         }
     }
+
+    /// Returns `true` when the payload must stay on owner hardware.
+    ///
+    /// A label is local-only when it forbids cloud egress **or** is classified
+    /// [`Secrecy::PersonalPrivate`]. The second clause is deliberately stricter than
+    /// [`may_flow`]: fallbacks that ship the raw request to a cloud service (such as the
+    /// [`CloudFastTriage`](crate::LowResourceFallback::CloudFastTriage) tier) refuse personal
+    /// data even if a host mislabels it as cloud-allowed.
+    pub fn is_local_only(&self) -> bool {
+        !self.cloud_allowed || self.secrecy >= Secrecy::PersonalPrivate
+    }
 }
 
 /// Security clearance declared by a candidate destination sink.

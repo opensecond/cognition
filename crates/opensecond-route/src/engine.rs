@@ -351,7 +351,7 @@ fn finalize_conformal<A: Clone + PartialEq>(
     }
 }
 
-fn apply_shifts<A>(
+pub(crate) fn apply_shifts<A>(
     active: &Admissible<A>,
     scored: ScoreDistribution<A>,
     boosts: &[(A, f64)],

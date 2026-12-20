@@ -25,6 +25,12 @@ Online rule promotion emits proposals carrying a single-variant enum `PromotionT
 ### 5. Pure core: zero I/O, zero ambient clock, zero ML dependencies
 Only `serde` and `thiserror` are linked. All timestamps (`now_ms: i64`) are passed explicitly on `RouteRequest`, `DeclassificationGrant`, and `FeedbackEvent`. Host applications own embedding models, small language models, authorization tuple lookups, and persistence.
 
+### 6. Agent routing and the three-tier ladder as additive modules
+Agent routing (`agent.rs`) and the adaptive ladder (`cascade.rs`) sit beside `DecisionEngine` rather than inside it, and reuse Stage 0, Stage 1 and Stage 3 unchanged. The Space wall is enforced before Stage 0 (`AgentRoster::in_space` never turns another Space's agent into a candidate), and a directly addressed agent is either routed through the private-constructor `AgentTarget` or refused, never silently rerouted. Model tiers reach models only through synchronous `QueryEncoder` / `TieBreaker` ports, so the crate stays zero-I/O. The tie-breaker runs only on an ambiguous multi-element conformal set, keeping its cost to the genuinely hard tail.
+
+### 7. Cloud triage needs a ticket no local-only label can mint
+`LowResourceFallback::CloudFastTriage` carries a `CloudTriageTicket` with private fields and no `Deserialize`. Its only constructor refuses any label where `TrustLabel::is_local_only()` holds (`cloud_allowed == false` or `PersonalPrivate`) and checks the strict lattice without declassification grants, so even a host that mislabels personal data as cloud-allowed, or holds a broad grant, cannot push a local-only request to cloud triage. The honest local-only answers are a paired-device handoff or `FailClosedAskOnce`, whose answer becomes a deterministic Stage 1 rule scoped to its Space and `TrustScope`.
+
 ---
 
 ## Accepted Trade-Offs
@@ -33,3 +39,4 @@ Only `serde` and `thiserror` are linked. All timestamps (`now_ms: i64`) are pass
 - **Beta-Bernoulli bandit instead of full LinUCB matrix inversion:** avoids linear-algebra crate dependencies while supporting contextual preferences via `context_key` and keeping updates deterministic and human-inspectable.
 - **No built-in `sqlite` or `mcp` feature:** avoids adding heavy optional dependencies before a concrete persistence schema is needed; `DecisionTrace`, `TrustLattice`, `SplitConformalGate`, and `BanditCalibrator` all derive `Serialize` / `Deserialize` so hosts persist them directly.
 - **Fail-safe single-choice output:** `DecisionEngine` commits only on singleton `|C_alpha| == 1` and leaves multi-destination fan-out or owner clarification flows to the host.
+- **Cascade fallback order is fixed:** a usable paired device is preferred over cloud triage even for cloud-allowed requests, keeping data on owner hardware at the cost of some latency.

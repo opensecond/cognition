@@ -1,6 +1,6 @@
 [package]
 name = "opensecond-route"
-description = "Zero-I/O, clock-free 5-stage routing and decision kernel: DIFC TrustLattice with compile-time Admissible<A> proof token, deterministic RuleTable, pluggable SemanticScorer/CascadeScorer with pure-Rust CentroidScorer, split-conformal abstention, and privacy-monotone online calibration."
+description = "Zero-I/O, clock-free 5-stage routing and decision kernel: DIFC TrustLattice with compile-time Admissible<A> proof token, deterministic RuleTable, pluggable SemanticScorer/CascadeScorer with pure-Rust CentroidScorer, split-conformal abstention, privacy-monotone online calibration, Space-scoped agent routing with learn-once rules, and a three-tier adaptive cascade with a privacy-gated low-resource fallback."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

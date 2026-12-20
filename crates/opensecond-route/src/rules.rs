@@ -318,6 +318,27 @@ impl<Ctx, A> RuleTable<Ctx, A> {
         self
     }
 
+    /// Returns `true` when a rule with identifier `id` is registered.
+    pub fn contains_rule(&self, id: &str) -> bool {
+        self.rules.iter().any(|rule| rule.id == id)
+    }
+
+    /// Removes and returns the rule with identifier `id`, if present.
+    pub fn remove_rule(&mut self, id: &str) -> Option<Rule<Ctx, A>> {
+        let index = self.rules.iter().position(|rule| rule.id == id)?;
+        Some(self.rules.remove(index))
+    }
+
+    /// Inserts `rule`, replacing any rule that already carries the same identifier.
+    ///
+    /// Returns the replaced rule. Deterministic identifiers therefore make repeated learning
+    /// idempotent: the table never holds two rules for the same key.
+    pub fn upsert_rule(&mut self, rule: Rule<Ctx, A>) -> Option<Rule<Ctx, A>> {
+        let replaced = self.remove_rule(&rule.id);
+        self.add_rule(rule);
+        replaced
+    }
+
     /// Number of rules currently registered.
     pub fn len(&self) -> usize {
         self.rules.len()

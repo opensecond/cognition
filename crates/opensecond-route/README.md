@@ -53,9 +53,12 @@ Run it: `cargo run -p opensecond-route --example walkthrough`.
 | 4 | [`src/conformal.rs`](src/conformal.rs) | `SplitConformalGate`, finite-sample quantile `q_hat`, `prediction_set`, `ConformalVerdict`, `AbstainReason` |
 | 5 | [`src/calibrator.rs`](src/calibrator.rs) | `BetaPosterior`, `wilson_lower_bound`, `HysteresisConfig`, `BanditCalibrator`, `RulePromotionProposal` (`Stage1RuleTable` only) |
 | 6 | [`src/engine.rs`](src/engine.rs) | `DecisionEngine`, `RouteRequest`, `RouteOutcome`, `DecisionTrace` |
-| 7 | [`docs/CONCEPTS.md`](docs/CONCEPTS.md) | The five formal pillars, the thalamic relay parallel, and where the model stops holding |
-| 8 | [`docs/ADR-0001-route-architecture.md`](docs/ADR-0001-route-architecture.md) | Architectural decisions, security boundaries, and accepted trade-offs |
-| 9 | [`examples/walkthrough.rs`](examples/walkthrough.rs) | All three call sites above, end to end |
+| 7 | [`src/agent.rs`](src/agent.rs) | `SpaceId`, `AgentProfile`, `AgentRoster`, private-constructor `AgentTarget`, `AskOncePrompt`, `LearnedBinding` (once-only pick → deterministic Stage 1 rule) |
+| 8 | [`src/cascade.rs`](src/cascade.rs) | `CascadedScorer`, `HardwareBudget`, `RouterTier`, `MicroCpuEmbed`, `LocalNeuralCascade` + `TieBreaker`, `LowResourceFallback`, private-constructor `CloudTriageTicket` |
+| 9 | [`docs/CONCEPTS.md`](docs/CONCEPTS.md) | The five formal pillars, the thalamic relay parallel, and where the model stops holding |
+| 10 | [`docs/ADR-0001-route-architecture.md`](docs/ADR-0001-route-architecture.md) | Architectural decisions, security boundaries, and accepted trade-offs |
+| 11 | [`examples/walkthrough.rs`](examples/walkthrough.rs) | All three call sites above, end to end |
+| 12 | [`tests/cascade.rs`](tests/cascade.rs) | Tier escalation, ask-once learning, and a 2,000-trial adversarial local-only sweep |
 
 The crate has no Cargo features, zero I/O, zero ambient clock, and zero external ML crates — only `serde` and `thiserror` as dependencies.
 
@@ -112,11 +115,34 @@ assert_eq!(
 );
 ```
 
+## Agent routing and the three-tier cascade
+
+`CascadedScorer` routes one request straight to one teammate (an `AgentProfile` such as a bill-dispute agent or an invoice chaser) inside one Space, spending only the compute the request needs:
+
+| Rung | Type | Runs when | Model seam |
+| --- | --- | --- | --- |
+| Walls | `AgentRoster::in_space` + `TrustLattice` | always, first | none: agents of other Spaces never become candidates |
+| Direct address | `AgentRoster::target` → `AgentTarget` | the user named an agent | none: routed, or refused with `CrossSpace` / `Privacy`, never rerouted |
+| Stage 1 | `RuleTable` (incl. learned bindings) | always | none |
+| Tier 0 | `MicroCpuEmbed` | it fits the `HardwareBudget` | `QueryEncoder` for a 15–35 MB static or INT8 CPU embedder (Model2Vec, MiniLM INT8) |
+| Tier 1 | `LocalNeuralCascade` | Tier 0 abstained or could not run; not in low-power mode | `QueryEncoder` for a larger local embedder (EmbeddingGemma-300M) |
+| Tier 1 tie-breaker | `TieBreaker` | **only** when the latest `SplitConformalGate` verdict was an ambiguous multi-element set, and only over that set | a small local language model |
+| Tier 2 | `LowResourceFallback` | nothing local committed | see below |
+
+Tier 2 tries, in order:
+
+1. `PairedDeviceHandoff` to an online, owner-owned, end-to-end encrypted paired device whose owner is a reader of the request (only when this device could not run Tier 1 itself).
+2. `CloudFastTriage`, which carries a `CloudTriageTicket`. Its only constructor refuses every label for which `TrustLabel::is_local_only()` holds (`cloud_allowed == false` **or** `PersonalPrivate`) and checks the strict lattice with no declassification grant, so a local-only request cannot reach it.
+3. `FailClosedAskOnce` with an `AskOncePrompt`: the in-Space, label-cleared options plus the chat (or sender) key. `prompt.learn(pick)` accepts only an offered agent and yields a `LearnedBinding`; `CascadedScorer::learn` saves it as a `RuleAction::Force` rule whose id is derived from the Space, trust scope and key. The next message in that chat resolves in Stage 1 with zero model calls, and learning again replaces instead of duplicating.
+
+Model inference stays in the host behind the synchronous `QueryEncoder` and `TieBreaker` ports; the kernel only does cosine scoring (including exact INT8 cosine via `QuantizedEmbedding`), conformal gating and policy.
+
 ## Adapting it to a host
 
 - **Action enums & principals:** `DecisionEngine<Ctx, A, S, P>` is generic over any `A: Clone + Ord` and `P: Ord + Clone`.
 - **Stage 0 authority:** hydrate `TrustLabel`, `SinkClearance`, and scoped `DeclassificationGrant`s from your authorization layer before calling `decide`.
 - **Embeddings & SLMs:** compute vectors in your host runtime (e.g., `EmbeddingGemma-300M`, `BGE`, or a co-resident small language model) and feed them through `CentroidScorer` or a custom `SemanticScorer`.
+- **Agents & Spaces:** register teammates in an `AgentRoster`, implement `AgentRoutingContext` (Space + `TrustScope`) on your context, persist `LearnedBinding`s (they are `Serialize`/`Deserialize`) and replay them with `RuleTable::learn_binding` at start-up.
 - **Time:** pass `now_ms: i64` explicitly on every `RouteRequest` and `FeedbackEvent`.
 
 ## License
